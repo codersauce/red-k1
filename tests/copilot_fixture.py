@@ -27,10 +27,20 @@ def listen():
         yield json.loads(stream.read(length))
 
 
+def release(log, name):
+    root = log.parent
+    (root / (name + "-pending")).touch()
+    deadline = time.monotonic() + 20
+    while not (root / name).exists():
+        assert time.monotonic() < deadline
+        time.sleep(.01)
+
+
 def main():
     log = Path(sys.argv[1])
     mode = sys.argv[2] if len(sys.argv) > 2 else "normal"
     pending = None
+    codes = 0
     with log.open("a", encoding="utf-8") as out:
         for msg in listen():
             out.write(json.dumps(msg, ensure_ascii=False) + "\n")
@@ -94,14 +104,23 @@ def main():
                     }
                 result = {"items": [item]}
             elif method == "signIn":
+                codes += 1
+                if mode in ("retry", "echo") and codes == 2:
+                    release(log, "next")
                 result = {
-                    "userCode": "FAKE-1234",
+                    "userCode": "NEXT-5678" if mode in ("retry", "echo") and codes > 1 else "FAKE-1234",
                     "command": {
                         "command": "github.copilot.finishDeviceFlow" if mode != "bad" else "unknown",
                         "arguments": [{"marker": "offline"}],
                     },
                 }
             elif method == "workspace/executeCommand":
+                if mode in ("retry", "echo"):
+                    assert msg["params"]["command"] == "github.copilot.finishDeviceFlow"
+                    release(log, "expire")
+                    reason = "Fixture expired" if mode == "retry" else "Rejected device code FAKE-1234"
+                    send(id=msg["id"], error={"code": -1, "message": reason})
+                    continue
                 result = {"user": "fixture", "status": "OK"}
             send(id=msg["id"], result=result)
             if mode == "held" and method == "textDocument/inlineCompletion":

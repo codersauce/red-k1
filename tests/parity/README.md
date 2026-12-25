@@ -1164,6 +1164,14 @@ Give each sign-in step time to accept a new press. The terminal tests also
 hold back the first screen and resize the dialog. They check the settings
 file and the server’s recorded requests before and after a deliberate choice.
 
+Run [copilot_account.py](copilot_account.py) with the same reference to
+compare device-code retry, manual copy and dismissal. Each private terminal
+receives fake credentials from a local process. Check all three requests,
+the moving progress indicator, the unchanged file and each clipboard packet.
+The `off` and `small` cases expect zero packets. The `terminal` case expects
+four. These checks cover the terminal byte stream. A real clipboard and a
+GitHub account are outside their scope.
+
 Run [copilot_commands.py](copilot_commands.py) with the same reference to
 check which keys and commands can open a document at the local provider.
 [The preview comparison](copilot_preview.py) checks the source before,

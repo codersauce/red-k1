@@ -170,4 +170,110 @@
     a.event(:key "<Esc>")
     assert(not login.open())
   }
+
+  fn(test-runtime) sign-in-copy-results-belong-to-the-visible-code() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let _ = a.install("", "document\n", :none)
+    // Stand in for the desktop callback by consuming the pending bytes
+    // ourselves. No native clipboard operation takes place.
+    let c = a.clip.&
+    c.desktop = true
+    let dialog = a.copilot.login.&
+    for 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      dialog.show(:code)
+      dialog.code = "A-123"
+      a.copy-device-code(manual = false)
+      assert(dialog.copy is :queued)
+      assert-equals(c.take().!, "A-123")
+      assert(a.complete-device-copy(:written))
+      assert(dialog.copy is :written)
+      a.copy-device-code(manual = true)
+      assert-equals(c.take().!, "A-123")
+      assert(a.complete-device-copy(:unavailable))
+      assert(dialog.copy is :unavailable)
+      assert(not a.msg.contains-string("A-123"))
+      a.copy-device-code(manual = true)
+      assert-equals(c.take().!, "A-123")
+      dialog.fail("Rejected A-123")
+      assert(dialog.code.is-empty() and dialog.command.is-empty())
+      assert-equals(dialog.error, "Authorization failed")
+      dialog.show(:code)
+      dialog.code = "B-456"
+      assert(a.complete-device-copy(:written))
+      assert(dialog.copy is :unavailable)
+      assert(not a.complete-device-copy(:written))
+      dialog.close()
+    }
+    assert(a.text().matches("document\n"))
+  }
+
+  fn(test-runtime) check-device-copy-again-before-sending-to-the-attached-client() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let _ = a.install("", "keep\n", :none)
+    a.clip.remote = true
+    let dialog = a.copilot.login.&
+    dialog.show(:code)
+    dialog.code = "DEMO"
+    a.detached = true
+    a.copy-device-code(manual = false)
+    assert(not a.clip.pending)
+    a.detached = false
+    a.copy-device-code(manual = false)
+    assert(dialog.copy is :queued)
+    dialog.close()
+    assert(a.take-copy().is-none())
+    assert(a.clip.device-offer == 0 and not a.clip.pending)
+    dialog.show(:code)
+    dialog.code = "NEW"
+    a.copy-device-code(manual = true)
+    assert-equals(a.take-copy().!, "NEW")
+    assert(dialog.copy is :requested)
+    assert(a.take-copy().is-none())
+    assert(not a.msg.contains-string("NEW"))
+    dialog.close()
+  }
+
+  fn(test-runtime) a-finished-clipboard-read-releases-the-next-device-copy() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let _ = a.install("", "keep\n", :none)
+    let c = a.clip.&
+    c.desktop = true
+    c.proc = child/start(["cat"]).!
+    c.proc.close-after-write = true
+    c.started = std/time/read-cpu-counter()
+    c.reading = true
+    let dialog = a.copilot.login.&
+    dialog.show(:code)
+    dialog.code = "SAMPLE"
+    a.copy-device-code(manual = false)
+    assert(not c.pending)
+    while c.proc.pid > 0 and std/time/elapsed-ms(c.started) < 3000 {
+      let _ = a.poll-clipboard()
+    }
+    assert(c.proc.pid == 0 and not c.reading)
+    a.copy-device-code(manual = true)
+    // Use a private pipe in place of a native clipboard helper.
+    let data = a.take-copy().!
+    assert-equals(data, "SAMPLE")
+    c.proc = child/start(["cat"]).!
+    c.proc.close-after-write = true
+    c.started = std/time/read-cpu-counter()
+    assert(c.proc.send(data))
+    while c.proc.pid > 0 and std/time/elapsed-ms(c.started) < 3000 {
+      let _ = a.poll-clipboard()
+    }
+    assert(c.proc.pid == 0 and dialog.copy is :written)
+    assert(c.device-offer == 0 and not a.msg.contains-string("SAMPLE"))
+    dialog.close()
+    assert(not dialog.open())
+    assert(a.text().matches("keep\n"))
+  }
 }

@@ -27,6 +27,7 @@ ns for app {
       return
     }
     self.clip.source-panel = 0
+    self.clip.device-offer = 0
     self.clip.copy = self.clip.storage.store(text)
     self.clip.pending = true
   }
@@ -88,21 +89,37 @@ ns for app {
     if self.remember-paste() and c.start(:none) is :err reason self.warn(reason)
   }
 
+  // A session may not collect the pending write until the next redraw.
+  // Discard a code if its dialog was dismissed or replaced in that time.
+  fn take-copy(*self): ?string {
+    let c = self.clip.&
+    require c.take() is :some text else { return :none }
+    if c.device-offer != 0 and c.device-offer != self.copilot.login.buttons.offered {
+      c.device-offer = 0
+      return :none
+    }
+    if c.remote { let _ = self.complete-device-copy(:requested) }
+    :some text
+  }
+
   fn poll-clipboard(*self): bool {
     let c = self.clip.&
-    if (not c.remote) and c.take() is :some text {
+    if (not c.remote) and self.take-copy() is :some text {
       #if params.desktop {
         if c.desktop {
-          if desktop/os/copy(text.data-ptr(), text.len(), 0) == 0 {
-            if not self.panel-copy-failed("Native clipboard unavailable") self.warn("Native clipboard unavailable")
+          let written = desktop/os/copy(text.data-ptr(), text.len(), 0) != 0
+          if self.complete-device-copy(if written :written else :unavailable) return true
+          if (not written) and not self.panel-copy-failed("Native clipboard unavailable") {
+            self.warn("Native clipboard unavailable")
           }
           return true
         }
       }
       if c.deliver(self.config, text) is :err msg {
-        if not self.panel-copy-failed(msg) self.warn(msg)
+        if (not self.complete-device-copy(:unavailable)) and not self.panel-copy-failed(msg) self.warn(msg)
         return true
       }
+      if c.proc.pid == 0 and self.complete-device-copy(:requested) return true
     }
     if c.transfer.active() and (not c.remote) and std/time/elapsed-ms(c.transfer.started) > 3000 {
       c.proc.destroy()
@@ -111,10 +128,13 @@ ns for app {
       return true
     }
     require c.poll(3000) is :some result else { return false }
+    let reading = c.reading
+    c.reading = false
     if c.receipt.owner.non-empty() self.finish-rpc-copy(result)
     else if c.transfer.active() self.clipboard-reply(result)
+    else if (not reading) and self.complete-device-copy(if result is :ok _ :written else :unavailable) return true
     else if result is :err reason {
-      if c.reading or not self.panel-copy-failed(reason) self.warn(reason)
+      if reading or not self.panel-copy-failed(reason) self.warn(reason)
     }
     else if result is :ok :some text {
       if not self.paste-current() self.warn("Paste destination changed")

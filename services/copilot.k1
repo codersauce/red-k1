@@ -304,6 +304,7 @@ ns for app {
   fn poll-copilot(*self): bool {
     let c = self.copilot.&
     let changed = self.suggest-copilot()
+    if c.login.tick() { changed = true }
     if c.attached != 0 and self.lookup(c.attached).is-none() {
       c.document.close()
       c.attached = 0

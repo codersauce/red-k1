@@ -5,13 +5,17 @@ use std/json/json
 use std/time
 
 type sign-in-phase = either(u8) { idle, consent, requesting, code, waiting, failed }
+type device-copy = either(u8) { unavailable, queued, requested, written }
 type sign-in = {
   memory: lifetime/region,
   phase: sign-in-phase,
   id: size,
   started: u64,
   buttons: confirmation-controls,
-  copied: bool,
+  copy: device-copy,
+  manual-copy: bool,
+  retry: bool,
+  spinner: size,
   code: string,
   command: string,
   error: string
@@ -27,13 +31,27 @@ ns for sign-in {
 
   fn show(*self, phase: sign-in-phase) {
     self.phase = phase
+    self.spinner = 0
+    self.started = time/read-cpu-counter()
     self.buttons = .0 | .{ offered = time/read-cpu-counter(), index = self.initial() }
   }
 
+  fn tick(*self): bool {
+    if not (self.phase is :requesting or self.phase is :waiting) return false
+    let next = time/elapsed-ms(self.started).i() / 120 % screen/SPINNER.len()
+    if self.spinner == next return false
+    self.spinner = next
+    true
+  }
+
   fn fail(*self, why: string) {
+    // Retire the continuation command with its code. A server can
+    // echo that code in its error, which would also reach :Copilot status.
+    let summary = if self.code.non-empty() and why.contains-string(self.code) "Authorization failed"
+                  else messages/bounded(why, 512).copied()
+    self.close()
     self.show(:failed)
-    self.id = 0
-    self.error = messages/bounded(why, 512).copied-in(self.memory.space())
+    self.error = summary.copied-in(self.memory.space())
   }
 
   fn open(*self): bool { not self.phase is :idle }
@@ -81,18 +99,50 @@ ns for app {
   fn confirm-sign-in(*self) {
     let c = self.copilot.&
     if self.vim.depth != 0 or value/yes(value/field(self.config, "disable_ai"), false) return
+    let retry = c.login.phase is :failed
     c.login.close()
     self.copilot-enabled(true)
     if c.server.is-none() { self.warn("Copilot: ${c.status}"); return }
     c.login.show(:requesting)
+    c.login.retry = retry
     if not self.error self.notice("Contacting GitHub Copilot...")
   }
 
-  fn copy-device-code(*self) {
+  // A terminal or session client can accept the request without
+  // confirming a write to the operating system clipboard.
+  fn complete-device-copy(*self, result: device-copy): bool {
+    let offer = self.clip.device-offer
+    if offer == 0 return false
+    self.clip.device-offer = 0
     let login = self.copilot.login.&
-    if self.detached or login.code.is-empty() or self.clipboard-mode() == "none" return
+    if offer != login.buttons.offered return true
+    login.copy = result
+    if login.manual-copy {
+      self.say(if result is {
+        :written -> "Copilot device code copied to clipboard",
+        :requested -> "Sent the clipboard request for the Copilot device code",
+        _ -> "Unable to copy the Copilot device code. It is still visible in the dialog."
+      })
+    }
+    true
+  }
+
+  fn copy-device-code(*self, manual: bool) {
+    let login = self.copilot.login.&
+    let c = self.clip.&
+    if self.detached or login.code.is-empty() or self.clipboard-mode() == "none" {
+      if manual self.say("Clipboard copy is unavailable")
+      return
+    }
+    if c.pending or c.proc.pid != 0 or c.reading or c.transfer.active() or c.receipt.owner.non-empty() {
+      if manual self.say("A clipboard operation is already pending")
+      return
+    }
     self.copy-text(login.code)
-    login.copied = true
+    if not c.pending return
+    login.manual-copy = manual
+    login.copy = :queued
+    c.device-offer = login.buttons.offered
   }
 
   fn sign-in-key(*self, key: string) {
@@ -112,17 +162,16 @@ ns for app {
     if key is {
       "<Left>" or "<S-Tab>" or "h" or "k" -> { login.buttons.index = 0 },
       "<Right>" or "<Tab>" or "l" or "j" -> { login.buttons.index = 1 },
-      "c" -> if (login.phase is :code or login.phase is :waiting) self.copy-device-code(),
+      "c" -> if (login.phase is :code or login.phase is :waiting) self.copy-device-code(manual = true),
       "y" or "Y" or "<Enter>" -> {
         if login.phase is {
           :consent or :failed -> self.confirm-sign-in(),
           :code -> {
             require c.server is :some srv and srv.ready else { return }
             login.show(:waiting)
-            login.started = time/read-cpu-counter()
             login.id = srv.request("workspace/executeCommand", login.command)
           },
-          :waiting -> self.copy-device-code(),
+          :waiting -> self.copy-device-code(manual = true),
           _ -> {}
         }
       },
@@ -151,7 +200,7 @@ ns for app {
     if msg.get("error") is :some err {
       let reason = value/str(value/field(err, "message"), "Sign-in failed")
       login.fail(reason)
-      c.report("Sign-in failed: $reason")
+      c.report("Sign-in failed: ${login.error}")
       return
     }
     let result = value/field(msg, "result")
@@ -173,7 +222,7 @@ ns for app {
       login.show(:code)
       login.code = code.copied-in(memory)
       login.command = data.copied-in(memory)
-      self.copy-device-code()
+      self.copy-device-code(manual = false)
     } else {
       login.close()
       c.report("Signed in")

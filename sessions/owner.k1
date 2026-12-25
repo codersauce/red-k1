@@ -64,6 +64,7 @@ ns for owner {
     self.editor.clip.user-input = 0
     self.paste.destroy()
     let _ = self.editor.clip.take()
+    self.editor.clip.device-offer = 0
     self.editor.checkpoint-all()
   }
 
@@ -84,10 +85,7 @@ ns for owner {
     let initial = request is :snapshot _
     let a = self.editor
     a.refresh = false
-    let f = editor/paint(a)
-    screen/terminal-cursor(a, f.&)
-    let d = self.frame.delta(f.&, request)
-    if (not initial) and a.clip.take() is :some text {
+    if (not initial) and a.take-copy() is :some text {
       let pos: size = 0
       // Clearing the clipboard is a write with one empty final chunk.
       loop {
@@ -98,6 +96,9 @@ ns for owner {
         pos = end
       }
     }
+    let f = editor/paint(a)
+    screen/terminal-cursor(a, f.&)
+    let d = self.frame.delta(f.&, request)
     let msg = if initial {
       let cfg = value/field(a.config, "clipboard")
       let policy = std/json/to-string(.{

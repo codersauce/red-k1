@@ -56,8 +56,14 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 - **Copilot sign-in.** After `:Copilot signin`, read the prompt before choosing
   Enable. Each step waits 350 ms after its buttons appear and for queued input
   to drain. Use a new keypress or click to continue. If the explanation
-  cannot fit, enlarge the window. Esc cancels immediately. The [offline
-  checks](../tests/copilot_test.py) use a local provider and a disposable profile.
+  cannot fit, enlarge the window. Esc cancels immediately.
+  - With clipboard access enabled, Red tries to copy a new device code.
+    A terminal or attached session may only confirm that Red sent a request.
+    The native clipboard can confirm a write. If copying fails, type the
+    displayed code or press `c` while the code is current.
+  - A failed attempt retires the code. Choose **Try again** to request
+    another one. The [offline checks](../tests/copilot_test.py) use
+    a local provider and a disposable profile.
 
 - **[Prompt history](../tests/parity/window_preferences.py).** Each window recalls its own entries. A new window reads the saved commands, searches and picker queries. If the preferences file is busy, K1 retries accepted entries in order. It queues up to 300 entries or 8 MiB of text and keys. Closing waits up to half a second for the lock. An extended lock can leave the newest entries unsaved. K1 keeps a damaged preferences file intact.
 - **Restarting a detached session.** K1 locks the recovery folder for that name. It reuses an empty folder or a valid clean checkpoint. A [restart with unsaved work](../tests/parity/detached_restart.py) shows `red-k1 --resume` and uses a separate folder. Busy or uncertain stores also stay intact. Detached folders created by earlier K1 builds have random identifiers, so the name cannot identify those drafts. They remain eligible for ordinary recovery.

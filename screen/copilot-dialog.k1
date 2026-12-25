@@ -5,12 +5,19 @@ fn sign-in-box(a: *app): confirmation-layout {
   let title = if (login.phase is :consent) "Enable GitHub Copilot?" else "Sign in to GitHub Copilot"
   let prompt = if login.phase is {
     :consent -> "Eligible source files may be sent to GitHub for inline suggestions. Red will remember that Copilot is enabled.",
-    :requesting -> "Requesting a device code from GitHub Copilot...",
-    :code -> {
-      if login.copied "Code ${login.code} was copied to the clipboard. Open GitHub and paste it to continue."
-      else "Enter code ${login.code} on GitHub's device activation page. Clipboard copy is unavailable."
+    :requesting -> {
+      if login.retry "${screen/SPINNER.[login.spinner]} Requesting a new device code from GitHub Copilot..."
+      else "${screen/SPINNER.[login.spinner]} Requesting a device code from GitHub Copilot..."
     },
-    :waiting -> "Waiting for GitHub authorization...\n\nCode: ${login.code}",
+    :code -> {
+      if login.copy is {
+        :written -> "Code ${login.code} was copied to the clipboard. Open GitHub and paste it to continue.",
+        :requested -> "Clipboard request sent for code ${login.code}. Enter it on GitHub's device activation page.",
+        :queued -> "Copying code ${login.code} to the clipboard...",
+        :unavailable -> "Enter code ${login.code} on GitHub's device activation page. Clipboard copy is unavailable."
+      }
+    },
+    :waiting -> "${screen/SPINNER.[login.spinner]} Waiting for GitHub authorization...\n\nCode: ${login.code}",
     :failed -> "Sign-in failed: ${login.error}",
     :idle -> ""
   }

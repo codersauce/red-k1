@@ -15,6 +15,7 @@ type state = {
   surface: string,
   copy: string,
   source-panel: size,
+  device-offer: u64,
   pending: bool,
   remote: bool,
   desktop: bool,
@@ -131,8 +132,10 @@ ns for state {
   fn start-target(*self, input: ?string, target): result[empty, string] {
     if self.receipt.owner.non-empty() return :err "Clipboard busy"
     self.proc.destroy()
-    self.reading = input.is-none()
-    self.proc = child/start(target-args(self.reading, target)).try
+    self.reading = false
+    let reading = input.is-none()
+    self.proc = child/start(target-args(reading, target)).try
+    self.reading = reading
     self.started = std/time/read-cpu-counter()
     self.proc.close-after-write = true
     if input is :some value and not self.proc.send(value) {

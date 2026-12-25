@@ -345,6 +345,13 @@ class CopilotTest(unittest.TestCase):
         for path in (self.cfg.parent / "preferences.json", self.cfg, self.cfg.parent / "red.log"):
             self.assertNotIn("FAKE-1234", path.read_text())
 
+    def test_failed_signin_retires_the_code_even_when_the_server_echoes_it(self):
+        from parity.copilot_account import BINARY, FIRST, NEXT, run
+
+        _, phases, writes = run(BINARY, False, "terminal", echo=True)
+        self.assertIn("expired", phases)
+        self.assertEqual(writes, [FIRST] * 3 + [NEXT])
+
     def test_invalid_device_flow_never_executes_unrecognized_commands(self):
         e = self.start(None, "copilot.enabled=true", mode="bad")
         e.send(":Copilot signin\r")
