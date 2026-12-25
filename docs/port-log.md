@@ -347,6 +347,16 @@ The frozen terminal (`67d11a837ae3`) passed 31 of 31 groups against the original
 
 Static checks at `7f269d2` verified the subsystems, resources and DLLs for the Windows x64 console (`c0a26d22a811`) and GUI (`fbf2335d1391`). The Intel Mac terminal (`945dde78050c`) and desktop (`f390a99e7702`) passed header and signature checks. These checks did not launch the applications.
 
+**Debian 12 terminal at `7f269d2`.** The x86-64 QEMU guest verified 1,874 inputs. The ordinary, optimized and sanitizer runs each passed 1,072 tests, including the revised permission test. Five additional repeats passed. Of 646 process tests, 639 passed and seven skipped in 625.485 seconds. Self-checks including the 128 MiB run and all 22 keyboard checks passed. The guest and host verified package `f9457f9ba907` and the identical built and installed executables (`57b7ab7508f8`). Each passed 63 replays.
+
+Separate comparisons against the complete Linux Rust `80d78e10` terminal (`3618bfeba7cc`) covered the following.
+
+- Nine signal and three startup input cases retained 12 independently checked differences.
+- Twenty-two file cases included seven accepted requests. Twelve UTF-16 batches matched 31 grids and 31 directory snapshots per editor.
+- Twelve Vim multiple-cursor histories matched 105 grids and 24 saves per editor.
+
+This successful guest run used the newer revision. The [original `07a300c` guest run](#explaining-a-rejected-workspace-file-operation) remains a failure of unconfirmed cause.
+
 ### Adding several Vim cursors with one count
 
 On four equal lines, pressing `2` then Ctrl-Down now adds two cursors below the original one. Before `cc9022d` (tree `7d12774b`), both that sequence and its F7 mapping added only one. Rows too short for the requested column stay untouched. The [K1 cases](../tests/vim-multi.k1) also cover an insertion point after the final newline. Tab followed by Ctrl-N can still select the word on the last visible line.
