@@ -218,6 +218,10 @@ The [separate Copilot comparison](../tests/parity/copilot.py) checked 12 styled 
 
 An assertion for a completed helper read initially failed. Resetting the read state cleared it. Before the test added a pipe write, 26 focused checks passed. The process runs passed 23 Copilot and RPC checks and 47 session checks. The final build passed `make check` and 1,276 sanitizer tests.
 
+The clean Apple Silicon archive at `5d3e4cf9` (terminal SHA-256 prefix `76d3aa3756b8`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,276 tests in each ordinary, optimized and sanitizer run. The process suite passed 681 with three skips in 345.553 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture.
+
+The benchmark took 1,982 ms for 100,000 moves and redraws. At frame 76,000, peak scratch use was 87,736 bytes and the retained frame used 3,641 bytes. A Debian guest and other validation work ran concurrently.
+
 ### Starting each language server in a separate Unix session
 
 At `be6b7e21` (tree `6dad5311`), K1 requests `POSIX_SPAWN_SETSID` where available for language servers only. The server gets a separate session and process group. Ordinary workers keep their own process groups. The Windows adapter’s function signature changed while its private job handling stayed the same.
