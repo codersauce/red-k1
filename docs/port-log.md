@@ -196,6 +196,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Choosing a line ending for each Vim Insert paste
+
+At `6eda78cf` (tree `68c57c2e`), each cursor uses the target row’s line ending when pasting in Insert mode. An unterminated final row takes the preceding row’s ending. The [K1 checks](../tests/insert-endings.k1) cover registers, repeat and undo. Plain `o`, `O` and Enter still insert LF as in the pinned editor, so these commands can introduce mixed endings.
+
+All six new regression tests failed before the change and passed afterward. The Mac development build passed `make check`, 58 focused checks and 1,165 sanitizer tests.
+
+The [paste comparison](../tests/parity/insert_line_endings.py) passed all 27 groups against the [isolated Rust build](#preparing-a-separate-rust-build-for-insert-keys) with the #606 changes (`b56635383b60`). The 214 histories covered 2,972 direct screen matches, 24 independent position checks, 428 saves per editor, 18 extra reference writes and 42 clipboard reads. The standalone driver switched from waiting for the entire mode label to checking the cursor shape. Both editors passed three rounds of three bracketed pastes and exact undos.
+
+**Open file differences at this revision.** Across 184 exploratory pairs, the number of differing saves fell from 118 to 49. Of these, 38 involved opening lines or inserting newlines, nine involved rectangular selections and two involved dot-repeat with multiple cursors.
+
 ### Starting a session at the terminal’s actual size
 
 At `d46e2516` (tree `fa59c49b`), the [session owner](../sessions/owner.k1) queries the controlling terminal’s dimensions, falling back to standard output if it cannot open the controlling terminal. An invalid or missing size leaves the 80×24 default. The Mac implementation uses an event-only descriptor for the size query. It reads no keystrokes, leaves terminal settings alone and does not launch `tput`.
