@@ -193,6 +193,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the first text row visible when paging through Markdown
+
+At `48a5932` (tree `b30ccfa061cf`), Ctrl-F and Ctrl-B apply the scroll margin to the displayed height of pictures, tables and diagrams. The `H` motion fits that margin to the available screen. The first [regression test](../tests/scroll.k1) found row 13 at the top where it expected row 16, as in the [earlier image comparison](#checking-search-highlights-before-the-next-redraw).
+
+The optimized Mac development build ran 12 histories against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. All six groups against the complete build and all five against the release passed. Each comparison included 98 direct [image screen matches](../tests/parity/markdown_images.py) and three independent top-row checks, plus ten direct matches each for [tables](../tests/parity/markdown_tables.py) and [diagrams](../tests/parity/markdown_blocks.py).
+
+Two strict edit histories matched 17 of 19 frames and all four saves per editor. K1 kept the text of rows 16 and 11 visible throughout the respective edits. The checks used `H` to reach the first text row, deleted its first character with `x`, saved, undid and saved again. K1 passed `make check`, 22 focused checks and 1,103 sanitizer tests.
+
 ### Checking search highlights before the next redraw
 
 At `9df9c39` (tree `ce88cd72`), the bundled `cool_search` plugin clears the previous highlight on an ordinary Normal-mode cursor move or entry into Insert mode. A counted search such as `2n` keeps the latest match highlighted. A disabled or replaced plugin keeps its own behavior. The [frame driver](../tests/parity/search_frames.py) checks the first reply to each key.
