@@ -279,6 +279,22 @@
       "tests/parity/command_views.py#:nohlsearch"
     ]
   },
+  "action/CloseDialog": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared Lua requests to show and close a dialog, a file picker closed by its owner and a close without an active dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_navigation.py#\"show\":",
+      "tests/parity/lua_navigation.py#\"close-new\":",
+      "tests/parity/lua_navigation.py#\"empty-close\":",
+      "tests/parity/lua_navigation.py#ctx.ui.show_dialog",
+      "tests/parity/lua_navigation.py#ctx.ui.close_dialog"
+    ]
+  },
   "action/CloseWindow": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised the native window sequence with a destination pane or file under the cursor. Compared the full styled grid, caret and native cursor. The pane histories separately check focus by editing, saving and undoing.",
@@ -325,6 +341,21 @@
     "tests": [
       "tests/parity/helix_routes.py#for trail in bindings(table, ACTIONS)",
       "tests/parity/helix_routes.py#def compare(red, names, strict)"
+    ]
+  },
+  "action/CommitSearch": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared real forward and reverse searches and their clear events, plus the separate typed record checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_records.py#\"live-search\":",
+      "tests/parity/lua_records.py#\"live-reverse\":",
+      "tests/parity/lua_records.py#\"search:highlighted\"",
+      "tests/parity/lua_records.py#\"search:cleared\""
     ]
   },
   "action/CompareFileOnDisk": {
@@ -2450,6 +2481,36 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/NotifyComposer": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Compared the local owner reply, cancellation, Unicode text and absence of callbacks in a second plugin. The host event is exercised through the UI.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"submit\":",
+      "tests/parity/lua_composer.py#\"callback\":",
+      "tests/parity/lua_composer.py#\"cancel\":",
+      "tests/parity/lua_composer.py#other:unexpected"
+    ]
+  },
+  "action/NotifyPicker": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared actions, selection and cancellation in live picker callbacks including reordering the items before acceptance.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"action-order\":",
+      "tests/parity/lua_picker.py#\"sdk\":",
+      "tests/parity/lua_picker.py#\"cancel\":",
+      "tests/parity/lua_picker.py#\"pick-cancel\":"
+    ]
+  },
   "action/OnlyWindow": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised the native window sequence with a destination pane or file under the cursor. Compared the full styled grid, caret and native cursor. The pane histories separately check focus by editing, saving and undoing.",
@@ -2503,6 +2564,20 @@
       "tests/parity/ex_commands.py#\":file custom.rs\"",
       "tests/parity/ex_commands.py#\":j 0\"",
       "tests/parity/ex_commands.py#\":join!\""
+    ]
+  },
+  "action/OpenBufferById": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared opening an existing buffer by ID with the error for an absent ID and a numbered alternate route. Captured the selected buffer and cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_navigation.py#\"by-id\":",
+      "tests/parity/lua_navigation.py#\"missing-id\":",
+      "tests/parity/lua_navigation.py#\"number\":"
     ]
   },
   "action/OpenDiagnosticsPicker": {
@@ -2944,6 +3019,21 @@
       "tests/parity/quit.py#guard-write-",
       "tests/parity/quit.py#def standalone",
       "tests/parity/quit.py#def contents"
+    ]
+  },
+  "action/RecordPickerHistory": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Submitted a literal query in two different picker namespaces, then used a composer. Checked the saved picker records directly before and after cancellation or submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"custom-id\":",
+      "tests/parity/lua_composer.py#\"reserved-id\":",
+      "tests/parity/lua_composer.py#\"cancel-history\":",
+      "tests/parity/lua_composer.py#assert q[f\"picker:{key}\"] == [\"prior\"]"
     ]
   },
   "action/Redo": {
@@ -3666,6 +3756,22 @@
       "tests/parity/tmux_syntax.py#\"choose\":",
       "tests/parity/tmux_syntax.py#\"complete\":",
       "tests/parity/tmux_syntax.py#\"query\":"
+    ]
+  },
+  "action/ShowDialog": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared Lua requests to show and close a dialog, a file picker closed by its owner and a close without an active dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_navigation.py#\"show\":",
+      "tests/parity/lua_navigation.py#\"close-new\":",
+      "tests/parity/lua_navigation.py#\"empty-close\":",
+      "tests/parity/lua_navigation.py#ctx.ui.show_dialog",
+      "tests/parity/lua_navigation.py#ctx.ui.close_dialog"
     ]
   },
   "action/ShowInlineComment": {
@@ -15101,6 +15207,34 @@
       "tests/agent_writes_test.py#test_agent_preserves_the_order_of_repeated_newlines"
     ]
   },
+  "tests-src/src/editing/textarea.rs:1033/macros_and_local_search_do_not_invoke_editor_or_plugin_commands": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared floating and docked Lua drafts with the complete locked terminal. A semicolon inside a local query stayed in the search despite a matching command binding. The source stayed untouched and the local recorder received only the deliberate submission. No macro coverage here.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_search.py#\"alias\":",
+      "tests/parity/composer_search.py#read(\"submissions\")",
+      "tests/parity/composer_search.py#sample.txt"
+    ]
+  },
+  "tests-src/src/editing/textarea.rs:864/word_backspace_in_search_edits_only_the_search_pattern": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared floating and docked Lua drafts with the complete locked terminal. Ctrl-W edits only the floating query. A docked window prefix consumes the following key. Checked the different query texts, unchanged document, cursor and exact submitted bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_search.py#\"clear-word\":",
+      "tests/parity/composer_search.py#CASES[\"panel-clear-word\"]",
+      "tests/parity/composer_search.py#\"wrongwo\""
+    ]
+  },
   "tests-src/src/editor.rs:31588/learn_red_restores_the_original_workspace_and_protects_files": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "K1 process tests cover starting Essentials, restarting, returning to the hub and using both learn next and tutorial next during practice. They verify progress and the unsaved project.",
@@ -15125,6 +15259,20 @@
     "tests": [
       "tests/learn_test.py#test_restart_and_resume_completed_lessons_across_processes",
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
+  "tests-src/src/editor.rs:31791/commit_message_prompt_rejects_an_empty_staged_diff": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "With no staged content, the local fixture saw no turn request. Compared the visible command outcome separately from a generated and edited draft in an isolated repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_generation.py#\"unstaged\":",
+      "tests/parity/git_generation.py#\"edit\":",
+      "tests/parity/git_generation.py#assert len(turns) =="
     ]
   },
   "tests-src/src/editor.rs:31811/inline_assist_targets_the_current_line_or_exact_visual_selection": {
@@ -15307,6 +15455,36 @@
       "tests/agent_writes_test.py#test_agent_cannot_replace_an_unsaved_edit_with_the_saved_image",
       "tests/agent_writes_test.py#test_overwriting_user_text_is_rejected_without_an_approval_prompt",
       "tests/agent_writes_test.py#test_approval_ignores_early_keys_and_paste_then_remembers_keep"
+    ]
+  },
+  "tests-src/src/editor.rs:34372/agent_composer_never_uses_picker_history_or_records_prompt_input": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Verified seeded custom and reserved ID picker records before and after a separate composer submission or cancellation. Scoped to the plugin composer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"custom-id\":",
+      "tests/parity/lua_composer.py#\"reserved-id\":",
+      "tests/parity/lua_composer.py#\"cancel-history\":",
+      "tests/parity/lua_composer.py#picker:{key}"
+    ]
+  },
+  "tests-src/src/editor.rs:34437/opening_a_custom_agent_composer_preserves_unrelated_picker_history": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Verified seeded custom and reserved ID picker records before and after a separate composer submission or cancellation. Scoped to the plugin composer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"custom-id\":",
+      "tests/parity/lua_composer.py#\"reserved-id\":",
+      "tests/parity/lua_composer.py#\"cancel-history\":",
+      "tests/parity/lua_composer.py#picker:{key}"
     ]
   },
   "tests-src/src/editor.rs:34524/explicit_language_reload_updates_detection_and_preserves_dirty_buffer": {
@@ -16690,6 +16868,21 @@
       "tests/parity/format_save.py#assert saved[1] == other"
     ]
   },
+  "tests-src/src/editor.rs:48721/search_highlight_and_clear_emit_plugin_events": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared real forward and reverse searches and their clear events, plus the separate typed record checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_records.py#\"live-search\":",
+      "tests/parity/lua_records.py#\"live-reverse\":",
+      "tests/parity/lua_records.py#\"search:highlighted\"",
+      "tests/parity/lua_records.py#\"search:cleared\""
+    ]
+  },
   "tests-src/src/editor.rs:49232/text_panel_file_links_require_an_existing_file": {
     "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
     "note": "Directly checked files on disk. A missing file and a directory both retained panel focus, with an explicit K1 warning in place of the empty status row.",
@@ -16734,6 +16927,22 @@
       "tests/parity/definition_positions.py#\"long-cr\":",
       "tests/lsp-lines.k1#protocol-rows-and-editor-rows-roundtrip-through-the-gap",
       "tests/lsp-lines.k1#server-edits-replace-the-exact-byte-range-after-cr"
+    ]
+  },
+  "tests-src/src/editor.rs:49460/enter_command_mode_renders_prompt_immediately": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared the focus and command row on entry and after more keys across files, lists, workspaces, a transcript and its draft. These frames do not bound latency.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"file\":",
+      "tests/parity/command_entry.py#\"row\":",
+      "tests/parity/command_entry.py#\"reader\":",
+      "tests/parity/command_entry.py#\"room\":",
+      "tests/parity/command_entry.py#\"composer-normal\":"
     ]
   },
   "tests-src/src/editor.rs:49612/scrollback_enter_copies_to_the_system_clipboard_without_sending": {
@@ -16851,6 +17060,140 @@
       "tests/parity/annotations.py#\"choose\",",
       "tests/parity/annotations.py#\"rebase\",",
       "tests/agent_tools_test.py#def test_tool_dismissal_does_not_retarget_the_next_edit("
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:119/command_aliases_are_inherited_by_all_visual_modes": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. Checked inherited Normal bindings in character, line and block selections plus a mode-specific override and an explicit veto in the reader.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"file-visual\":",
+      "tests/parity/command_entry.py#\"file-lines\":",
+      "tests/parity/command_entry.py#\"file-block\":",
+      "tests/parity/command_entry.py#\"reader-veto\":",
+      "tests/parity/command_entry.py#\"reader-specific\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:161/command_aliases_do_not_steal_editor_text_or_find_targets": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. Insert receives punctuation as text. A pending find takes the semicolon before the next binding can use it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"insert\":",
+      "tests/parity/command_entry.py#\"file-find\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:193/command_aliases_precede_row_panel_navigation_without_hardcoded_keys": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. Checked j, two punctuation aliases, an explicitly disabled colon and a filter containing the alias characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"row\":",
+      "tests/parity/command_entry.py#\"row-j\":",
+      "tests/parity/command_entry.py#\"row-off\":",
+      "tests/parity/command_entry.py#\"row-search\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:220/command_aliases_preserve_composer_input_and_pending_commands": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. A docked draft retained Insert text, count, pending find, replace and delete. Compared the caret and visible draft at each step.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"composer-insert\":",
+      "tests/parity/command_entry.py#\"composer-count\":",
+      "tests/parity/command_entry.py#\"composer-replace\":",
+      "tests/parity/command_entry.py#\"composer-delete\":",
+      "tests/parity/command_entry.py#\"composer-find\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:270/command_aliases_preserve_transcript_search_and_find_targets": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. The reader consumed the target of f or t and the active query before permitting an alias. Included mixed and zero-count mappings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"reader-find\":",
+      "tests/parity/command_entry.py#\"reader-target\":",
+      "tests/parity/command_entry.py#\"reader-search\":",
+      "tests/parity/command_entry.py#\"reader-mixed\":",
+      "tests/parity/command_entry.py#\"reader-zero\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:330/command_alias_round_trip_keeps_composer_draft_and_focus": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. Opened a command from Normal in the docked draft, typed another semicolon there, cancelled and resumed appending. The rail and insertion cursor were checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"composer-normal\":",
+      "tests/parity/command_entry.py#\"composer-visual\":",
+      "tests/parity/command_entry.py#\"composer-space\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:361/command_aliases_work_in_workspaces_without_stealing_filters": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. Compared idle j and Space bindings with a filter and pending g. Disabled colon stays disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"room-j\":",
+      "tests/parity/command_entry.py#\"room-space\":",
+      "tests/parity/command_entry.py#\"room-filter\":",
+      "tests/parity/command_entry.py#\"room-pending\":",
+      "tests/parity/command_entry.py#\"room-off\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:411/default_semicolon_keeps_local_character_search": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. With no extra binding, semicolon repeated a literal find independently in the reader and docked input.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"reader-default\":",
+      "tests/parity/command_entry.py#\"composer-repeat\":"
+    ]
+  },
+  "tests-src/src/editor/command_mode.rs:440/visual_command_alias_preserves_the_selected_command_range": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "On macOS, compared command entry against the complete locked terminal. Substituted e across two selected rows from each Visual mode. Checked the untouched third row, saved text and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_entry.py#\"range-char\":",
+      "tests/parity/command_entry.py#\"range-line\":",
+      "tests/parity/command_entry.py#\"range-block\":",
+      "tests/parity/command_entry.py#assert path.read_bytes()"
     ]
   },
   "tests-src/src/editor/completion_resolve.rs:484/completion_follow_ups_preserve_the_originating_server": {
@@ -21347,6 +21690,38 @@
       "tests/parity/lua_transcript.py#\"turn-copy-prompt\":"
     ]
   },
+  "tests-src/src/plugin/panel.rs:10270/text_panel_composer_hydrates_arrow_and_reverse_search_history": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. A Lua owner supplied recent prompts, including duplicate and multiline entries. Compared the visible prompt, cursor, matches, keyboard selection and callback text. A separate K1 test replaces the list while a search is open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#set_text_panel_composer_history",
+      "tests/parity/composer_history.py#\"again\":",
+      "tests/parity/composer_history.py#\"cancel\":",
+      "tests/parity/composer_history.py#\"line-preview\":",
+      "tests/parity/composer_history.py#\"empty-list\":",
+      "tests/composer-history.k1#new-history-invalidates-the-old-choice-and-preserves-the-editor"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:10445/focused_composer_newline_shortcuts_take_priority_over_panel_navigation": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Alt-Enter, Shift-Enter and Ctrl-J inserted a newline at an interior position. A separate Enter delivered the draft. No live provider.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"insert-alt\":",
+      "tests/parity/composer_history.py#\"insert-shift\":",
+      "tests/parity/composer_history.py#\"insert-j\":",
+      "tests/composer-history.k1#newline-shortcuts-stay-in-the-panel-and-undo-in-one-step"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:10573/text_panel_composer_uses_prompt_local_normal_and_insert_modes": {
     "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
     "note": "Prompt editing, return to the transcript and the local mode bar were checked with a real Lua worker and an untouched file.",
@@ -21375,6 +21750,20 @@
       "tests/parity/lua_transcript.py#\"compose-motion\":",
       "tests/parity/lua_transcript.py#\"compose-cancel\":",
       "tests/parity/lua_transcript.py#\"compose-tab\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:10852/text_panel_composer_covers_narrow_terminals_and_keeps_tail_visible": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Checked the docked field, preview and footer at widths 32, 58 and 92. A wrapped draft and a marker at the restored position check the visible tail. No exhaustive terminal size sweep.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"narrow\":",
+      "tests/parity/composer_history.py#\"wide-panel\":",
+      "tests/parity/composer_history.py#\"wrapped\":"
     ]
   },
   "tests-src/src/plugin/panel.rs:11029/text_panel_header_actions_render_full_and_compact_and_are_clickable": {
@@ -21460,6 +21849,21 @@
       "tests/rpc-panels.k1#a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme"
     ]
   },
+  "tests-src/src/plugin/panel.rs:11313/legacy_text_panel_actions_keep_clickable_defaults": {
+    "k1": "2049e9c7f00324342edf6abf16a2c75ac5ba4f35",
+    "note": "Compared header and footer clicks with an active and accepted transcript search. Separate controls verify the covered action stays inactive while reading. No blanket comparison for every action configuration.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_search_clicks.py#\"editing\":",
+      "tests/parity/panel_search_clicks.py#\"committed\":",
+      "tests/parity/panel_search_clicks.py#\"visible\":",
+      "tests/parity/panel_search_clicks.py#\"footer-kept\":"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:11334/text_panel_links_support_keyboard_navigation_and_clicks": {
     "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
     "note": "Compared forward and reverse jumps and mouse activation. Repeated destinations remain distinct and a wrapped link counts once.",
@@ -21474,6 +21878,50 @@
       "tests/parity/panel_links.py#\"separate\": Case",
       "tests/parity/panel_links.py#\"control\": Case",
       "tests/parity/panel_links.py#\"two-labels\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11491/expanded_composer_render_click_cursor_and_submission_share_geometry": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Clicked inside a continuation row before marking the destination, pasted long text and undid it. Checked a fixed three-row composer. Other dynamic height limits remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"click-wrap\":",
+      "tests/parity/composer_history.py#\"height\":",
+      "tests/parity/composer_history.py#\"wrap-newline\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11559/text_panel_composer_click_places_cursor_in_wrapped_text": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Clicked inside a continuation row before marking the destination, pasted long text and undid it. Checked a fixed three-row composer. Other dynamic height limits remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"click-wrap\":",
+      "tests/parity/composer_history.py#\"height\":",
+      "tests/parity/composer_history.py#\"wrap-newline\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11588/word_wrapped_composer_render_navigation_and_click_use_the_same_width": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Checked word wrap and vertical movement on a narrow panel and clicks in the draft and query. The query destination uses a keyboard control with the four raw differences retained. This does not exercise a click on every continuation row.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"wrapped\":",
+      "tests/parity/composer_history.py#\"draft-click\":",
+      "tests/parity/composer_history.py#\"query-click\":",
+      "tests/parity/composer_history.py#\"preview-click\":",
+      "tests/parity/composer_history.py#if missed and i"
     ]
   },
   "tests-src/src/plugin/panel.rs:11685/hidden_text_panel_preserves_draft_and_releases_layout": {
@@ -21519,6 +21967,50 @@
       "tests/transcript-links.k1#annotation-targets-require-canonical-ids-and-never-authorize-actions"
     ]
   },
+  "tests-src/src/plugin/panel.rs:12050/text_panel_states_preserve_prompt_surfaces_and_foreground_hierarchy": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Checked styled placeholder, editing, search, cancelled, not-found and scrollback states. These comparisons cover the default terminal colors.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"empty-draft\":",
+      "tests/parity/composer_history.py#\"absent\":",
+      "tests/parity/composer_history.py#\"switch\":",
+      "tests/parity/composer_history.py#\"select\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12243/text_panel_insets_content_and_separates_header_chrome": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared a 32-column panel with and without a title. Verified Unicode content, focus changes, Markdown and retained state in the light theme.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"text-content\":",
+      "tests/parity/lua_panels.py#\"text-plain\":",
+      "tests/parity/lua_panels.py#\"markdown-light\":",
+      "tests/parity/lua_panels.py#\"text-emoji\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12283/text_panel_surface_is_stable_across_dark_light_and_high_contrast_themes": {
+    "k1": "2049e9c7f00324342edf6abf16a2c75ac5ba4f35",
+    "note": "The Mac archive compared 402 styled transcript search frames against the complete Rust terminal across all 134 themes. Covered query, acceptance and next result only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_search_themes.py#theme={theme}",
+      "tests/parity/panel_search_themes.py#n/N · 2/2",
+      "tests/parity/panel_search_themes.py#shots.append(frame(ed))"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:12334/narrow_text_panel_footer_drops_whole_low_priority_shortcuts": {
     "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
     "note": "Compared small control widths, action ordering and help discovery on the live RPC panel. Did not test all footer priorities or width thresholds.",
@@ -21549,6 +22041,99 @@
       "tests/parity/rpc_panels.py#\"hit-resize\":",
       "tests/rpc-panels.k1#clicking-the-tail-uses-the-rows-before-focus-adds-shortcuts",
       "tests/rpc-panels.k1#a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12638/focused_panel_moves_selection": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared a local Lua tree to the full Mac reference. Exercised preselection, movement, activation, loading, and updated child order. Collected both the frames and the selected-row events.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tree_panel.py#\"preselect\":",
+      "tests/parity/tree_panel.py#\"simple\":",
+      "tests/parity/tree_panel.py#\"loading\":",
+      "tests/parity/tree_panel.py#red.ui.update_tree_panel",
+      "tests/parity/tree_panel.py#return frames, events"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12650/row_panel_search_edits_query_navigates_and_preserves_filter": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared a local Lua tree to the full Mac reference. Checked typed and pasted query edits, selection, cancellation, status, footer and undo, including callback order. No claim for an arbitrary plugin filter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tree_panel.py#\"search\":",
+      "tests/parity/tree_panel.py#\"search-paste\":",
+      "tests/parity/tree_panel.py#\"search-footers\":",
+      "tests/parity/tree_panel.py#\"search-edit\":",
+      "tests/parity/tree_panel.py#\"search-undo\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12721/row_panel_search_renders_at_bottom_and_reserves_a_content_row": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared a local Lua tree to the full Mac reference. Checked typed and pasted query edits, selection, cancellation, status, footer and undo, including callback order. No claim for an arbitrary plugin filter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tree_panel.py#\"search\":",
+      "tests/parity/tree_panel.py#\"search-paste\":",
+      "tests/parity/tree_panel.py#\"search-footers\":",
+      "tests/parity/tree_panel.py#\"search-edit\":",
+      "tests/parity/tree_panel.py#\"search-undo\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12798/focused_panel_scrolls_when_selection_moves_below_viewport": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Selected row 35 and checked the resulting scroll and independent session restore. Programmatic selection is separate from keyboard paging.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"end\":",
+      "tests/parity/lua_panels.py#\"scrolled\":",
+      "tests/parity/lua_panels.py#\"restore\":",
+      "tests/parity/lua_panels.py#choice-35"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12822/custom_tree_updates_preserve_selection_and_existing_panel_actions": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared a local Lua tree to the full Mac reference. Exercised preselection, movement, activation, loading, and updated child order. Collected both the frames and the selected-row events.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tree_panel.py#\"preselect\":",
+      "tests/parity/tree_panel.py#\"simple\":",
+      "tests/parity/tree_panel.py#\"loading\":",
+      "tests/parity/tree_panel.py#red.ui.update_tree_panel",
+      "tests/parity/tree_panel.py#return frames, events"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13104/row_panel_uses_its_theme_aware_surface_and_border_without_affecting_other_panels": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared a local Lua tree to the full Mac reference. Compared the row panel using sidebar surface and border tokens, including movement and acceptance. A second concurrent custom panel is outside this fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tree_panel.py#\"styled\":",
+      "tests/parity/tree_panel.py#sideBar.background",
+      "tests/parity/tree_panel.py#sideBar.border"
     ]
   },
   "tests-src/src/plugin/panel.rs:13285/scrollback_selection_copy_ignores_soft_wraps_and_preserves_hard_breaks": {
@@ -21613,6 +22198,36 @@
       "tests/parity/panel_selection.py#\"messages\": Case",
       "tests/parity/panel_selection.py#\"markdown\": Case",
       "tests/parity/panel_selection.py#\"prompt-answer\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13400/markdown_selection_keeps_list_structure_and_link_labels": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Selected a rendered heading and list by lines and characters, then compared the pasted text and undo. This covers bullets and emphasis, not link labels.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"markdown\":",
+      "tests/parity/panel_selection.py#\"bullet\":",
+      "tests/parity/panel_selection.py#\"body\":",
+      "tests/parity/panel_selection.py#expected.encode()"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13438/markdown_selection_is_stable_across_wrapping_and_unicode": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared selected rendered Markdown in one fixture and selection under wrap, resize, combining marks, emoji and Japanese rows in separate fixtures. The Unicode reflow cases here use plain text.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"markdown\":",
+      "tests/parity/panel_selection.py#\"reflow\":",
+      "tests/parity/panel_selection.py#\"emoji\":",
+      "tests/parity/panel_selection.py#\"unicode\":"
     ]
   },
   "tests-src/src/plugin/panel.rs:13500/scrollback_focus_starts_on_the_first_visible_row_so_j_moves_down": {
@@ -21734,6 +22349,36 @@
       "tests/parity/lua_transcript.py#\"compose-disabled-restore\":"
     ]
   },
+  "tests-src/src/plugin/panel.rs:8588/left_panels_reserve_width_with_separator": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared right-only and simultaneous left and right row panels, with a third bottom panel and an independent editor area. Included exact restored panel state.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"single\":",
+      "tests/parity/lua_panels.py#\"two\":",
+      "tests/parity/lua_panels.py#\"three\":",
+      "tests/parity/lua_panels.py#\"order\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:8607/right_panels_reserve_width_with_separator": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared right-only and simultaneous left and right row panels, with a third bottom panel and an independent editor area. Included exact restored panel state.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"single\":",
+      "tests/parity/lua_panels.py#\"two\":",
+      "tests/parity/lua_panels.py#\"three\":",
+      "tests/parity/lua_panels.py#\"order\":"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:8863/active_text_panel_divider_does_not_highlight_another_pane": {
     "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
     "note": "Compared pane focus switches and render state in opposing docks. The oversized layouts use independent visible-editor controls.",
@@ -21761,6 +22406,35 @@
       "tests/parity/lua_transcript.py#\"compose-undo-left\":",
       "tests/parity/lua_transcript.py#\"compose-redo-delete\":",
       "tests/parity/lua_transcript.py#\"compose-redo-left\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:9675/panel_separators_clear_stale_editor_cells_after_reflow": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared editor and panel frames across resize, hiding and restoring. The snapshots check the final cells and reserved width, not every frame emitted during reflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"resize\":",
+      "tests/parity/lua_panels.py#\"reopened\":",
+      "tests/parity/lua_panels.py#\"replace\":",
+      "tests/parity/lua_panels.py#\"show\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:9717/multiple_right_panels_keep_their_reserved_separator_columns": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared two right panels, hiding and reopening one, and closing and recreating a panel under the same saved configuration.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"same-side\":",
+      "tests/parity/lua_panels.py#\"recreate-stacked\":",
+      "tests/parity/lua_panels.py#\"hidden-stack\":"
     ]
   },
   "tests-src/src/plugin/panel.rs:9867/scrollback_highlight_skips_display_chrome": {
@@ -21846,6 +22520,21 @@
       "tests/parity/vim_agent_keys.py#\"AgentNew\""
     ]
   },
+  "tests-src/src/plugin/runtime.rs:11759/composer_submission_is_delivered_only_to_the_plugin_that_opened_it": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Compared the local owner reply, cancellation, Unicode text and absence of callbacks in a second plugin. The host event is exercised through the UI.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"submit\":",
+      "tests/parity/lua_composer.py#\"callback\":",
+      "tests/parity/lua_composer.py#\"cancel\":",
+      "tests/parity/lua_composer.py#other:unexpected"
+    ]
+  },
   "tests-src/src/plugin/runtime.rs:12876/bundled_agent_model_picker_preserves_running_model_and_waits_for_acceptance": {
     "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
     "note": "Sent a model filter with Alt-m in one input burst. The local worker received a model list request and no settings write after cancellation. This only covers opening, filtering and cancellation.",
@@ -21860,6 +22549,179 @@
       "tests/parity/vim_agent_keys.py#No matches"
     ]
   },
+  "tests-src/src/plugin/runtime.rs:13477/plugins_can_request_correlated_buffer_text": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared correlated Lua buffer reads on edited and split buffers, CRLF and unterminated input. Binary and block cases have separately checked outcomes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_reads.py#ctx.buffers.text",
+      "tests/parity/lua_reads.py#\"split\":",
+      "tests/parity/lua_reads.py#\"edit\":",
+      "tests/parity/lua_reads.py#\"crlf\":",
+      "tests/parity/lua_reads.py#\"tail\":",
+      "tests/parity/lua_reads.py#\"later\":"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:15641/git_menus_and_prompts_use_scoped_picker_callbacks": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Compared filtered menu selection, cancellation, branch naming and creation results in the owning UI. No injection of a second plugin's callback.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_commit.py#\"menu\":",
+      "tests/parity/git_commit.py#\"filter\":",
+      "tests/parity/git_commit.py#\"decline\":",
+      "tests/parity/git_dialogs.py#\"branch-cancel\":",
+      "tests/parity/git_dialogs.py#\"new-branch\":"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:16162/git_diff_range_lists_files_and_previews_a_side_without_changing_status": {
+    "k1": "e7ec8089cf44cde28d3a0eb67bd9c5d206275b31",
+    "note": "Against the complete locked Mac host checked 67 range histories with 527 frames and index checks, plus HEAD and working bytes. Included both sides, reopening a preview, staged, working and commit ranges.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_range.py#\"target-reopen\":",
+      "tests/parity/git_range.py#\"left\":",
+      "tests/parity/git_range.py#\"two-revs\":",
+      "tests/parity/git_range.py#assert working_files(home) == files",
+      "tests/parity/git_range.py#\"HEAD\") == head"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:16909/git_generated_commit_reports_failure_retry_and_success": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Used a local fixture to compare failure, interrupt, repeated drafting, review and a completed write. Checked request counts and read-only policy. These are separate cases, not the full retry sequence.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_generation.py#\"failure\":",
+      "tests/parity/git_generation.py#\"repeat\":",
+      "tests/parity/git_generation.py#\"write\":",
+      "tests/parity/git_generation.py#\"interrupt\":",
+      "tests/parity/git_generation.py#assert len(turns) ==",
+      "tests/parity/git_generation.py#req[\"ephemeral\"]"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:17620/git_dashboard_renders_untracked_file_contents": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Opened untracked paths including a space and a nested folder. Compared the previews and staged an untracked file with direct index reads.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_dashboard.py#\"untracked\":",
+      "tests/parity/git_dashboard.py#new file.txt",
+      "tests/parity/git_dashboard.py#more/extra.rs",
+      "tests/parity/git_dashboard.py#def check_index"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:17670/git_dashboard_reopens_with_unchanged_status": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Opened, quit, reopened, moved one row and closed. Checked the dashboard state and index in both visits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_dashboard.py#\"reopen\":",
+      "tests/parity/git_dashboard.py#def check_index"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:17894/git_dashboard_discards_a_selected_line_only_after_confirmation": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Checked selected range, hunk and file decisions with working bytes on each step, HEAD and index snapshots, cancellations and the default choice. Selection failure paths were tested separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_dialogs.py#\"range\":",
+      "tests/parity/git_dialogs.py#\"discard-default\":",
+      "tests/parity/git_dialogs.py#\"discard-cancel\":",
+      "tests/parity/git_dialogs.py#\"line-rejected\":",
+      "tests/parity/git_dialogs.py#assert path.read_bytes()"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:17953/git_worktree_add_asks_for_a_branch_or_detached_head": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Verified path, cancellation, spaces, new branch and detached cases. Read the new worktree metadata, file and unchanged original HEAD.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_dialogs.py#\"path-cancel\":",
+      "tests/parity/git_dialogs.py#\"branch-cancel\":",
+      "tests/parity/git_dialogs.py#\"new-branch\":",
+      "tests/parity/git_dialogs.py#\"detached\":",
+      "tests/parity/git_dialogs.py#branch refs/heads/topic/new"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:18024/git_dashboard_renders_structured_diff_and_stages_one_selected_line": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Compared diff and metadata views. Staged one addition, a change and an explicit selection in separate trials with exact index checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_dashboard.py#\"diff\":",
+      "tests/parity/git_dashboard.py#\"metadata\":",
+      "tests/parity/git_dashboard.py#\"stage-added\":",
+      "tests/parity/git_dashboard.py#\"stage-change\":",
+      "tests/parity/git_dashboard.py#\"stage-both\":",
+      "tests/parity/git_dashboard.py#def check_index"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:18068/git_dashboard_debounces_rapid_detail_selection_to_one_process": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Sent fast row changes and checked the resulting selection and detail. The visible result is covered, not the number of child processes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_dashboard.py#\"rapid\":",
+      "tests/parity/git_dashboard.py#\"wide\":",
+      "tests/parity/git_dashboard.py#\"last\":"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:18231/git_signs_deduplicate_split_windows_and_apply_staged_configuration": {
+    "k1": "1c2076f4feafc243949b30da469524f2cee761ed",
+    "note": "Ran the bundled dashboard against the locked Mac terminal in isolated Git repositories. Checked signs on split files and both staged and worktree response orders in dark and light themes. Verified the three versions of each file. Split worker deduplication is unmeasured.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_sign_positions.py#def split_trial",
+      "tests/parity/git_sign_positions.py#assert markers() == expected",
+      "tests/parity/git_sign_positions.py#assert file.read_bytes()",
+      "tests/parity/git_sign_order.py#\"staged-last\"",
+      "tests/parity/git_sign_order.py#\"worktree-last-light\""
+    ]
+  },
   "tests-src/src/plugin/runtime.rs:18417/git_hunk_navigation_targets_changed_lines_and_reports_boundaries": {
     "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
     "note": "On the frozen Mac terminal against the complete locked Rust build, the multiple and boundary cases checked repeated forward and backward hunk movements, end warnings, history, working bytes and indexes.",
@@ -21872,6 +22734,21 @@
       "tests/parity/git_hunks.py#\"multiple\":",
       "tests/parity/git_hunks.py#\"boundary\":",
       "tests/parity/git_hunks.py#\"No more Git hunks to move to\""
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:20954/callback_composers_are_one_shot_and_cleaned_up": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Checked the submitted and cancelled callbacks and repeated opening. Owner delivery and reply counts are observable, not every Lua reference lifetime.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"callback-cancel\":",
+      "tests/parity/lua_composer.py#\"callback\":",
+      "tests/parity/lua_composer.py#\"repeat\":",
+      "tests/parity/lua_composer.py#assert len(calls) == total"
     ]
   },
   "tests-src/src/plugin/runtime.rs:21256/lsp_symbols_requests_document_symbols_and_opens_picker": {
@@ -21971,6 +22848,23 @@
       "tests/plugin-symbols.k1#document-symbols-flush-the-burst-before-editing-a-live-filter"
     ]
   },
+  "tests-src/src/plugin/runtime.rs:5052/plugins_can_replace_text_panel_composer_history": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. A Lua owner supplied recent prompts, including duplicate and multiline entries. Compared the visible prompt, cursor, matches, keyboard selection and callback text. A separate K1 test replaces the list while a search is open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#set_text_panel_composer_history",
+      "tests/parity/composer_history.py#\"again\":",
+      "tests/parity/composer_history.py#\"cancel\":",
+      "tests/parity/composer_history.py#\"line-preview\":",
+      "tests/parity/composer_history.py#\"empty-list\":",
+      "tests/composer-history.k1#new-history-invalidates-the-old-choice-and-preserves-the-editor"
+    ]
+  },
   "tests-src/src/plugin/runtime.rs:6282/cancelled_timeout_never_reaches_the_editor_queue": {
     "k1": "167e75c98203e76230f365b33f033586aaaf1c0c",
     "note": "17 live Lua callback sequences and styled screens on Mac against isolated 80d78e10. Checked chronology, debounce and cancellation including the first and middle of several equal delays. A K1 stress test also cancels an ID twice. No wall-clock equivalence claim.",
@@ -22052,6 +22946,20 @@
       "tests/parity/vim_agent_keys.py#Conversation view cle",
       "tests/parity/vim_agent_keys.py#draft 雪",
       "tests/parity/vim_agent_keys.py#ed.send(OPEN"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:9575/bundled_agent_open_creates_and_focuses_composer_without_starting_a_session": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared the packaged Agent with local providers. Five fresh drafts were edited and searched without starting a turn before explicit submission. The test also required a single thread start per completed example, without timing that start separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_search.py#def draft(",
+      "tests/parity/agent_search.py#assert not messages(root",
+      "tests/parity/agent_search.py#DRAFTS ="
     ]
   },
   "tests-src/src/preferences.rs:1076/saved_command_history_reloads_in_order": {
@@ -23491,6 +24399,193 @@
       "tests/parity/messages.py#\"ends\""
     ]
   },
+  "tests-src/src/ui/picker.rs:4613/paste_updates_picker_query_once_without_accepting_newline": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Sent a bracketed multiline query containing a second line and another containing an emoji. The explicit Enter followed the paste. The event log checked submitted data.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"paste\":",
+      "tests/parity/lua_picker.py#\"paste-unicode\":",
+      "tests/parity/lua_picker.py#not a command"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:4732/accepting_picker_records_non_empty_query_history": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Submitted a literal query in two different picker namespaces, then used a composer. Checked the saved picker records directly before and after cancellation or submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"custom-id\":",
+      "tests/parity/lua_composer.py#\"reserved-id\":",
+      "tests/parity/lua_composer.py#\"cancel-history\":",
+      "tests/parity/lua_composer.py#assert q[f\"picker:{key}\"] == [\"prior\"]"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:4799/ctrl_f_pages_picker_selection_down": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared Ctrl-F and Ctrl-B after smaller jumps on a long result list. The separate preview route checked that the same keys reached the other pane.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"page\":",
+      "tests/parity/lua_picker.py#\"preview-page\":",
+      "tests/parity/lua_picker.py#\"compact-page\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:4827/a_click_selects_and_a_double_click_accepts_like_enter": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Clicked a row once before Enter, double-clicked, switched rows between clicks and clicked outside a row. Compared the final callback as well as styled cells.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"click-row\":",
+      "tests/parity/lua_picker.py#\"click-accept\":",
+      "tests/parity/lua_picker.py#\"click-other\":",
+      "tests/parity/lua_picker.py#\"click-empty\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:4881/the_wheel_scrolls_whichever_pane_is_under_the_pointer": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Scrolled over the results and preview in both directions, beyond the preview edge and outside the menu. Also interrupted a click pair with a wheel event.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"wheel-preview\":",
+      "tests/parity/lua_picker.py#\"wheel-results\":",
+      "tests/parity/lua_picker.py#\"wheel-cancels\":",
+      "tests/parity/lua_picker.py#\"wheel-bounds\":",
+      "tests/parity/lua_picker.py#\"wheel-outside\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:4923/changing_selection_resets_dynamic_preview_scroll": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Scrolled a preview, changed selection and accepted. Checked the intervening frame and callback. Returning to every earlier item is outside the case.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"preview-page\":",
+      "tests/parity/lua_picker.py#\"text\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:4952/ctrl_b_pages_picker_selection_up": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared Ctrl-F and Ctrl-B after smaller jumps on a long result list. The separate preview route checked that the same keys reached the other pane.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"page\":",
+      "tests/parity/lua_picker.py#\"preview-page\":",
+      "tests/parity/lua_picker.py#\"compact-page\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5034/replace_items_reapplies_current_search": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Replaced rows while the widget remained active and checked the accepted item. The typed and programmatically set queries are covered in separate histories, not all interleavings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"rows-replaced\":",
+      "tests/parity/lua_picker.py#\"action-query\":",
+      "tests/parity/lua_picker.py#\"queued-update\":",
+      "tests/parity/lua_picker.py#update_picker_items"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5053/picker_draws_empty_message_when_no_items_are_visible": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared the empty result view, an attempted accept followed by Escape, and clearing a filter to restore rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"no-result\":",
+      "tests/parity/lua_picker.py#\"preview-empty\":",
+      "tests/parity/lua_picker.py#\"empty\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5109/picker_status_does_not_overwrite_the_query": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. A live query callback updated the displayed status while another key and acceptance were queued. Matched both the visible query and returned event data.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"queued-update\":",
+      "tests/parity/lua_picker.py#update_picker_status"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5131/filter_badges_share_the_divider_with_the_status": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared two filter badges with a Ready status, then changed the badges without closing the picker.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"badges\":",
+      "tests/parity/lua_picker.py#\"action-badges\":",
+      "tests/parity/lua_picker.py#options.status=\"Ready\"",
+      "tests/parity/lua_picker.py#update_picker_badges"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5422/picker_preview_does_not_overlap_result_rows": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared preview and results after switching between compact and wide dimensions and with a long preview. Includes a narrow right-side layout.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"narrow\":",
+      "tests/parity/lua_picker.py#\"right\":",
+      "tests/parity/lua_picker.py#\"preview-wrap\":",
+      "tests/parity/lua_picker.py#\"wheel-preview\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5453/dynamic_picker_styles_result_parts_and_preserves_selection_background": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared explicit spans in the title and detail of a wide Unicode row before and after moving off it, including the file-match layout.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"matched\":",
+      "tests/parity/lua_picker.py#\"file-match\":",
+      "tests/parity/lua_picker.py#detail_matches"
+    ]
+  },
   "tests-src/src/ui/picker.rs:5551/document_symbol_picker_draws_tree_guides_and_aligns_numeric_positions": {
     "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
     "note": "Styled document and workspace grids in two modes, with tree guides, hidden guides, top input, light colors and 38- and 20-column layouts. Checked branch retention and release of prior results locally.",
@@ -23525,6 +24620,75 @@
       "tests/plugin-symbols.k1#symbol-pickers-keep-guides-through-filtering-and-release-old-results"
     ]
   },
+  "tests-src/src/ui/picker.rs:5974/file_match_rows_keep_the_filename_visible_before_match_text": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared FilePath and FileMatch presentation with a parent query and explicit row annotations in separate histories. No exhaustive clipping claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"path-match\":",
+      "tests/parity/lua_picker.py#\"file-match\":",
+      "tests/parity/lua_picker.py#\"paths\":",
+      "tests/parity/lua_picker.py#kind=\"FilePath\""
+    ]
+  },
+  "tests-src/src/ui/picker.rs:6416/semantic_picker_icon_follows_the_configured_icon_style": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Checked literal, semantic and unadorned icons, style switches, light colors and Git status rows. Used full styled frames with the same selected items.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"icons\":",
+      "tests/parity/lua_picker.py#\"ascii\":",
+      "tests/parity/lua_picker.py#\"unicode\":",
+      "tests/parity/lua_picker.py#\"none\":",
+      "tests/parity/lua_picker.py#\"light\":",
+      "tests/parity/lua_picker.py#\"status-icons\":",
+      "tests/parity/lua_picker.py#role=\"Warning\""
+    ]
+  },
+  "tests-src/src/ui/picker.rs:6492/picker_icon_style_switches_between_unicode_ascii_and_hidden": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Checked literal, semantic and unadorned icons, style switches, light colors and Git status rows. Used full styled frames with the same selected items.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"icons\":",
+      "tests/parity/lua_picker.py#\"ascii\":",
+      "tests/parity/lua_picker.py#\"unicode\":",
+      "tests/parity/lua_picker.py#\"none\":",
+      "tests/parity/lua_picker.py#\"light\":",
+      "tests/parity/lua_picker.py#\"status-icons\":",
+      "tests/parity/lua_picker.py#role=\"Warning\""
+    ]
+  },
+  "tests-src/src/ui/picker.rs:6586/explicit_picker_icon_uses_its_role_without_coloring_the_label": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Checked literal, semantic and unadorned icons, style switches, light colors and Git status rows. Used full styled frames with the same selected items.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"icons\":",
+      "tests/parity/lua_picker.py#\"ascii\":",
+      "tests/parity/lua_picker.py#\"unicode\":",
+      "tests/parity/lua_picker.py#\"none\":",
+      "tests/parity/lua_picker.py#\"light\":",
+      "tests/parity/lua_picker.py#\"status-icons\":",
+      "tests/parity/lua_picker.py#role=\"Warning\""
+    ]
+  },
   "tests-src/src/ui/picker.rs:7218/tmux_location_preview_styles_continued_strings_after_scrolling": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed continued strings, scrolling, edits, undo, splits and a picker preview. Checked styled rows with a separate K1 test across revisions.",
@@ -23538,6 +24702,532 @@
       "tests/parity/tmux_syntax.py#\"preview\":",
       "tests/parity/tmux_syntax.py#\"split\":",
       "tests/tmux.k1#a-scrolled-quote-follows-its-own-revision"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7404/picker_text_preview_uses_explicit_language_for_syntax_highlighting": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared a Markdown item preview with a Rust fallback, changed selection and confirmed. The assertions compare the rendered terminal styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"preview-language\":",
+      "tests/parity/lua_picker.py#language=\"markdown\"",
+      "tests/parity/lua_picker.py#language=\"rust\""
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7590/live_picker_notifies_when_cancelled": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Cancelled the live callback and legacy picker and compared their owner records to explicit selections.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"cancel\":",
+      "tests/parity/lua_picker.py#\"legacy-cancel\":",
+      "tests/parity/lua_picker.py#\"select\":",
+      "tests/parity/lua_picker.py#\"legacy\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7606/callback_picker_emits_typed_owner_scoped_actions_without_event_names": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared custom actions with a selected item, empty results and programmatic refresh. Kept handle-driven callback tests distinct from legacy event names.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"action\":",
+      "tests/parity/lua_picker.py#\"no-item\":",
+      "tests/parity/lua_picker.py#\"live\":",
+      "tests/parity/lua_picker.py#\"sdk\":",
+      "tests/parity/lua_picker.py#\"legacy-action\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7680/dynamic_picker_returns_the_structured_item": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Selected rows with nested data after filtering and after typing a burst. Also checked duplicate IDs. The observations concern payload values, not pointer reuse.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"filter\":",
+      "tests/parity/lua_picker.py#\"burst\":",
+      "tests/parity/lua_picker.py#\"same-id\":",
+      "tests/parity/lua_picker.py#data={ key=id"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7709/external_filter_emits_query_without_filtering_items": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. With an external query and a nonmatching key, moved down and accepted from the supplied rows. Checked callback ordering separately on a long burst.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"external\":",
+      "tests/parity/lua_picker.py#\"full-filter\":",
+      "tests/parity/lua_picker.py#external_filter=true",
+      "tests/parity/lua_picker.py#ordered=ordered"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7767/replacing_dynamic_items_preserves_selection_by_id": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Reordered and removed choices under a running picker, then accepted. The SDK case updated the selected ID after publishing rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"action-keep\":",
+      "tests/parity/lua_picker.py#\"action-delete\":",
+      "tests/parity/lua_picker.py#\"action-order\":",
+      "tests/parity/lua_picker.py#update_picker_selection",
+      "tests/parity/lua_picker.py#\"sdk\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7794/dynamic_picker_selection_can_follow_an_async_item_update": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Reordered and removed choices under a running picker, then accepted. The SDK case updated the selected ID after publishing rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"action-keep\":",
+      "tests/parity/lua_picker.py#\"action-delete\":",
+      "tests/parity/lua_picker.py#\"action-order\":",
+      "tests/parity/lua_picker.py#update_picker_selection",
+      "tests/parity/lua_picker.py#\"sdk\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7916/filtering_dynamic_items_keeps_references_to_the_original_items": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Selected rows with nested data after filtering and after typing a burst. Also checked duplicate IDs. The observations concern payload values, not pointer reuse.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"filter\":",
+      "tests/parity/lua_picker.py#\"burst\":",
+      "tests/parity/lua_picker.py#\"same-id\":",
+      "tests/parity/lua_picker.py#data={ key=id"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:7937/structured_picker_refinement_restores_candidates_when_the_query_broadens": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Typed and erased a refinement, removed a query with no results, and changed Unicode prefixes. Verified visible rows and selected data. No measurement of rescoring work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"filter\":",
+      "tests/parity/lua_picker.py#\"empty\":",
+      "tests/parity/lua_picker.py#\"change-prefix\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:8018/dynamic_file_rows_search_and_highlight_their_workspace_relative_parent": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared FilePath and FileMatch presentation with a parent query and explicit row annotations in separate histories. No exhaustive clipping claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"path-match\":",
+      "tests/parity/lua_picker.py#\"file-match\":",
+      "tests/parity/lua_picker.py#\"paths\":",
+      "tests/parity/lua_picker.py#kind=\"FilePath\""
+    ]
+  },
+  "tests-src/src/ui/picker.rs:8419/incremental_picker_filter_rescores_all_rows_when_the_query_broadens": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Typed and erased a refinement, removed a query with no results, and changed Unicode prefixes. Verified visible rows and selected data. No measurement of rescoring work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"filter\":",
+      "tests/parity/lua_picker.py#\"empty\":",
+      "tests/parity/lua_picker.py#\"change-prefix\":"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:8449/incremental_picker_filter_includes_new_rows_after_items_are_replaced": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Replaced rows while the widget remained active and checked the accepted item. The typed and programmatically set queries are covered in separate histories, not all interleavings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"rows-replaced\":",
+      "tests/parity/lua_picker.py#\"action-query\":",
+      "tests/parity/lua_picker.py#\"queued-update\":",
+      "tests/parity/lua_picker.py#update_picker_items"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:8520/external_picker_filter_preserves_server_order": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. With an external query and a nonmatching key, moved down and accepted from the supplied rows. Checked callback ordering separately on a long burst.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"external\":",
+      "tests/parity/lua_picker.py#\"full-filter\":",
+      "tests/parity/lua_picker.py#external_filter=true",
+      "tests/parity/lua_picker.py#ordered=ordered"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:8667/dynamic_picker_emits_custom_key_actions": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "The Mac e248fa5 archive and complete locked Red used the ebcdd7c comparison waits. Compared custom actions with a selected item, empty results and programmatic refresh. Kept handle-driven callback tests distinct from legacy event names.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_picker.py#\"action\":",
+      "tests/parity/lua_picker.py#\"no-item\":",
+      "tests/parity/lua_picker.py#\"live\":",
+      "tests/parity/lua_picker.py#\"sdk\":",
+      "tests/parity/lua_picker.py#\"legacy-action\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1013/prompt_normalizes_initial_text_history_and_pasted_newlines": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. A CR, a CRLF and an LF embedded in one paste each became one newline. History is covered separately by the multiline preview. No claim for arbitrary initial text from the host.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"paste-lines\":",
+      "tests/parity/composer_history.py#\"line-preview\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1029/edits_commit_to_the_real_buffer_undo_and_redo_history": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "The same desktop-independent terminal checks ran on macOS with a local replacement for the provider command. Compared per-event undo and redo, grouped insertion followed by one undo, word deletion and the subsequent cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_prompt.py#\"typed-undo\"",
+      "tests/parity/agent_prompt.py#\"words\""
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1044/insertion_keeps_cursor_after_merged_graphemes": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Submitted a marker next to a wide glyph and a combined character after cycling through history. Checked Backspace over an accent in the separate query, without claiming all insertion sequences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"restore-unicode\":",
+      "tests/parity/composer_history.py#\"cluster\":",
+      "tests/parity/composer_history.py#\"wide\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1131/deletion_and_undo_preserve_complete_unicode_graphemes": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Backspaced over the combining sequence after an emoji and checked the restored cursor and string after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"delete-wide\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1394/insert_mode_arrow_motions_cross_prompt_line_boundaries": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Checked arrows from the start and end of the second line and the subsequent edit. A focused K1 test includes a final newline, emoji, combining accent and the distinct file boundary.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"right-over\":",
+      "tests/parity/composer_history.py#\"insert-across\":",
+      "tests/composer-history.k1#only-drafts-cross-a-hard-break-with-insert-arrows"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1519/normal_mode_supports_vim_word_deletion_and_real_undo": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Applied b, dw and undo to an owner draft, appended a marker and checked the text received by the owner.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"edit\":",
+      "tests/parity/lua_composer.py#\"light\":",
+      "tests/parity/lua_composer.py#\"calls\" + str(total)"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1546/normal_mode_line_end_selects_the_current_lines_final_grapheme": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. From Normal mode on the second row, used $ and a, checked the caret and submitted the marked text. The separate opening-line case starts on the first row.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"append-line\":",
+      "tests/parity/composer_history.py#\"open-line\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1618/normal_mode_append_stays_on_the_current_prompt_line": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. From Normal mode on the second row, used $ and a, checked the caret and submitted the marked text. The separate opening-line case starts on the first row.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"append-line\":",
+      "tests/parity/composer_history.py#\"open-line\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1657/normal_mode_open_line_enters_insert_without_sending": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. The open command inserted one line under the current row. Checked the marker in that row and counted the single subsequent submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"open-line\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1671/history_navigation_restores_the_exact_unsent_draft": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Up inside a multiline or wrapped draft moved vertically. At the top it recalled a prompt. Down returned to the original content and cursor. Inserted a marker before submission, including after a combined accent.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"multiline\":",
+      "tests/parity/composer_history.py#\"multiline-down\":",
+      "tests/parity/composer_history.py#\"wrapped\":",
+      "tests/parity/composer_history.py#\"restore\":",
+      "tests/parity/composer_history.py#\"ctrl-restore\":",
+      "tests/parity/composer_history.py#\"restore-unicode\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1688/shell_history_arrows_preserve_multiline_motion_and_restore_the_draft_cursor": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Up inside a multiline or wrapped draft moved vertically. At the top it recalled a prompt. Down returned to the original content and cursor. Inserted a marker before submission, including after a combined accent.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"multiline\":",
+      "tests/parity/composer_history.py#\"multiline-down\":",
+      "tests/parity/composer_history.py#\"wrapped\":",
+      "tests/parity/composer_history.py#\"restore\":",
+      "tests/parity/composer_history.py#\"ctrl-restore\":",
+      "tests/parity/composer_history.py#\"restore-unicode\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1714/reverse_history_search_previews_cycles_accepts_and_cancels_without_submitting": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Compared older and newer matches, missing text, empty queries, preview of the matching line, edits, acceptance and cancellation with the complete locked terminal and the published release. The live Agent test used a local recorder.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"older\":",
+      "tests/parity/composer_history.py#\"newer\":",
+      "tests/parity/composer_history.py#\"empty-up\":",
+      "tests/parity/composer_history.py#\"absent\":",
+      "tests/parity/composer_history.py#\"line-preview\":",
+      "tests/parity/composer_history.py#\"undo-after-accept\":",
+      "tests/parity/composer_history.py#\"ctrl-g\":",
+      "tests/parity/agent_search.py#RECALL =",
+      "tests/parity/agent_search.py#calls = messages"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1794/shell_history_keeps_control_r_as_normal_mode_redo": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. In Normal mode, deleted a character, undid and redid the edit, then marked and submitted the resulting text. In Insert mode the same key opened history search.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"normal-redo\":",
+      "tests/parity/composer_history.py#\"select\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1877/submission_preserves_exact_text_and_deduplicates_bounded_history": {
+    "k1": "c2491cabf21243a54b137a0ec055bc07ea6744bc",
+    "note": "Docked history on macOS. Retrieved a new submission and its predecessor and searched the submitted text. Checked empty and duplicate entries. K1 also checked the 50-entry cutoff across 32 create and release cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"submitted\":",
+      "tests/parity/composer_history.py#\"submitted-older\":",
+      "tests/parity/composer_history.py#\"submitted-query\":",
+      "tests/parity/composer_history.py#\"discard-empty\":",
+      "tests/composer-history.k1#browsing-stops-at-fifty-unique-entries-and-releases-replaced-prompts"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1895/blank_submission_never_discards_the_existing_draft": {
+    "k1": "ebcdd7c0efe2967959e48627d1c56864225730a3",
+    "note": "Frozen e248fa5 overlaid with the later comparison waits. Compared attempts on empty and whitespace-only input before submitting nonblank text. Only the final callback was recorded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_composer.py#\"empty\":",
+      "tests/parity/lua_composer.py#assert len(calls) == total"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:1915/control_s_is_not_a_hidden_submission_shortcut": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "The same desktop-independent terminal checks ran on macOS with a local replacement for the provider command. Ctrl-S inside typed text allowed further edits without invoking the provider command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_prompt.py#\"leader\"",
+      "tests/parity/agent_prompt.py#A draft started a provider process"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:807/control_u_deletes_to_the_start_of_the_line_in_insert_mode": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Ctrl-U deleted the first character of the second row and preserved the first row and its newline.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"ctrl-u\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:835/word_backspace_does_not_delete_the_draft_during_embedded_search": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared floating and docked Lua drafts with the complete locked terminal. Ctrl-W edits only the floating query. A docked window prefix consumes the following key. Checked the different query texts, unchanged document, cursor and exact submitted bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_search.py#\"clear-word\":",
+      "tests/parity/composer_search.py#CASES[\"panel-clear-word\"]",
+      "tests/parity/composer_search.py#\"wrongwo\""
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:853/composer_enter_policy_keeps_submit_and_newline_distinct": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Alt-Enter, Shift-Enter and Ctrl-J inserted a newline at an interior position. A separate Enter delivered the draft. No live provider.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"insert-alt\":",
+      "tests/parity/composer_history.py#\"insert-shift\":",
+      "tests/parity/composer_history.py#\"insert-j\":",
+      "tests/composer-history.k1#newline-shortcuts-stay-in-the-panel-and-undo-in-one-step"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:915/word_wrapped_composer_keeps_enter_and_newline_at_the_visual_cursor": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Moved by two display rows in a 32-column panel, inserted a shifted newline and submitted. Also compared clicks on the continuation row.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"wrap-newline\":",
+      "tests/parity/composer_history.py#\"click-wrap\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:945/composer_enter_does_not_escape_vim_substates_or_repeat_submission": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared floating and docked Lua drafts with the complete locked terminal. Enter completed a local search or replacement and stayed inside Visual mode or a pending operator. The marker edit and one subsequent submission reached the recorder. Key-repeat transport remains separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_search.py#\"visual\":",
+      "tests/parity/composer_search.py#\"lines\":",
+      "tests/parity/composer_search.py#\"replace-count\":",
+      "tests/parity/composer_search.py#\"pending\":",
+      "tests/parity/composer_search.py#\"word-noedit\":",
+      "tests/parity/composer_search.py#\"forward\":",
+      "tests/parity/agent_search.py#\"visual\":",
+      "tests/parity/agent_search.py#\"erase\":"
+    ]
+  },
+  "tests-src/src/ui/prompt_buffer.rs:985/composer_newline_is_undoable_and_paste_never_submits": {
+    "k1": "6b20c5e6c7805da9bf356cd1b06721c7900b9759",
+    "note": "Checked the cursor with a marker and the exact submission in docked Lua prompts against both Mac Rust builds. Undid a shifted newline, a grouped insertion and a multiline paste, including CR, CRLF and LF as input. Each callback arrived only after a distinct submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_history.py#\"undo-newline\":",
+      "tests/parity/composer_history.py#\"paste-undo\":",
+      "tests/parity/composer_history.py#\"paste-lines\":",
+      "tests/parity/composer_history.py#\"joined-insert\":"
     ]
   },
   "tests-src/src/ui/statusline_layout.rs:657/moving_an_available_field_to_the_right_previews_edge_to_center_order": {
@@ -27175,6 +28865,19 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:7528/visual_replace_accepts_operator_and_character_motion_prefixes": {
+    "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
+    "note": "Compared Visual r with d, c, y, f, t, F and T as literal replacements and checked saved text and undo. Normal mode is a separate test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_transform.py#for replacement in \"dcyftFT\"",
+      "tests/parity/vim_transform.py#CASES[\"literal-\""
+    ]
+  },
   "tests-tests/tests/editing.rs:7541/test_insert_at_line_start": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 11 steps from this function. Compared editor and recovery state after each key or action.",
@@ -28066,6 +29769,39 @@
       "tests/parity/format_reload.py#return trace, read(source), read(target)",
       "tests/parity/format_save.py#\"first-rust\":",
       "tests/parity/format_save.py#\"named\":"
+    ]
+  },
+  "tests-tests/tests/modal_textarea.rs:194/embedded_textareas_match_file_editor_for_shared_vim_sequences": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared floating and docked Lua drafts with the complete locked terminal. Compared numbered deletes, Visual changes, overlapping searches, changes and undo. The file and both composers share the K1 replacement operation. The raw footer differs during local search.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_search.py#\"number-delete\":",
+      "tests/parity/composer_search.py#\"replace-count\":",
+      "tests/parity/composer_search.py#\"visual-delete\":",
+      "tests/parity/composer_search.py#\"overlap\":",
+      "tests/parity/composer_search.py#\"delete-undo\":",
+      "tests/parity/composer_search.py#\"change\":",
+      "tests/parity/vim_transform.py#\"one\", \"one two",
+      "tests/parity/vim_transform.py#\"two\", \"one two"
+    ]
+  },
+  "tests-tests/tests/modal_textarea.rs:38/suspended_search_cannot_delete_a_newer_draft": {
+    "k1": "1a2ac5cc9bd1e199e0d0414d9971ed244296cf46",
+    "note": "Compared floating and docked Lua drafts with the complete locked terminal. Covered cancelled and failed search deletes. A K1 test also loads a different prompt while a delete is waiting and checks its next search. The suspended Rust operation itself is outside this comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/composer_search.py#\"delete-cancel\":",
+      "tests/parity/composer_search.py#\"delete-miss\":",
+      "tests/draft-search.k1#loading-another-draft-cancels-an-unfinished-search-delete"
     ]
   },
   "tests-tests/tests/movement.rs:1013/test_search_word_under_cursor_moves_to_next_match": {
