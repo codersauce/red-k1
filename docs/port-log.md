@@ -289,6 +289,10 @@ At 00:55:00–00:55:35 UTC, Rust Red’s main branch advanced three commits from
 
 This was a source review. The configured registry still lacked the versions required by `cargo tree --locked` at four revisions. It lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at both `5c2cefd6` and `f55a71a0`. Of the 11 tracked reports, ten were closed and #551 remained open. The editor comparison target stayed at `80d78e10`.
 
+At 01:55:00–01:55:51 UTC, `57c9d644` followed `f55a71a0` with 75 additions and 12 deletions in four files. [PR #634](https://github.com/codersauce/red/pull/634) added a warning that Claude Code’s Bash permission rules do not cover terminal handoffs. The Rust editor still applies Codex rules. This review covered Rust source only.
+
+The Cargo files stayed unchanged. The configured registry still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at both `f55a71a0` and `57c9d644`. Only #551 remained open among the 11 tracked reports. The comparison target stayed at `80d78e10`.
+
 ### Isolating the Rust changes for interrupted language server requests
 
 The Mac comparison started from the [isolated #612 client tree](#upstream-source-and-dependency-check) `cdd0a717cba5b76c5ed8005227b57a5209af1df3` and applied all seven source changes in [PR #623](https://github.com/codersauce/red/commit/881ac1915ccca24c3d02033f17e9506962513d3b). One unchanged context line needed adjustment where the stderr watcher was absent. The 526 added lines and 51 removed lines matched the original diff in order. The resulting tree was `b225975a174bc5180afd9dba7a392f72f57df3ab`.
