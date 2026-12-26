@@ -238,6 +238,8 @@ The final development run passed 18 of 18 groups against complete Rust `80d78e10
 
 The complete pinned run also covered 16 default menu histories with 62 screens, six command histories with 42 screens, 12 previews with 36 screens and 25 saves per editor, account checks and protocol version 5 sessions.
 
+Static checks at `849ef7af` covered the Windows x64 console (`4b70c022eab7`) and desktop (`cf783185a4af`) and the Intel Mac terminal (`6769da48aca5`) and desktop (`fb3e50969acb`). Neither pair ran in these checks.
+
 ### Retrying a language lookup while its caller still needs the answer
 
 At `7672636e` (tree `853937655c17`), [K1 retries nine read operations](../services/lsp-retry.k1) when the server returns both `-32801` and `Content modified`, ignoring ASCII case. They cover hover, signature help, completion, definitions, declarations, implementations, references, document symbols and type definitions. The original packet, request ID and 20-second deadline stay in force. Pauses start at 100 ms, double through 200, 400 and 800 ms, then stay at one second.
