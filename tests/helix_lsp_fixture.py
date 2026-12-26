@@ -29,7 +29,7 @@ def capabilities(case):
     }
     if case == "overloads":
         caps["signatureHelpProvider"]["retriggerCharacters"] = [","]
-    if case in ("combined", "additional", "overlap", "snippet", "multiline", "mirror"):
+    if case.startswith("selection-") or case in ("combined", "additional", "overlap", "snippet", "multiline", "mirror"):
         caps["completionProvider"] = {"triggerCharacters": ["."]}
     if case == "hover-no-types":
         caps.pop("typeDefinitionProvider")
@@ -127,6 +127,26 @@ def reply(method, params, case):
     if method == "rangeFormatting":
         return [dict(range=params["range"], newText="FOO")]
     if method == "completion":
+        if case.startswith("selection-"):
+            item = {"label": "value", "sortText": "1", "detail": "local detail"}
+            edit = dict(range=span(0, 2, 4), newText="value")
+            if case == "selection-insert":
+                item.update(insertText="valuable")
+            if case == "selection-edit":
+                item.update(textEdit=edit)
+            if case == "selection-case":
+                item.update(insertText="Value")
+            if case == "selection-snippet":
+                item.update(insertTextFormat=2, insertText="value(${1:arg})")
+            if case == "selection-command":
+                item.update(command=dict(title="Verify", command="local.fixture"))
+            if case == "selection-additional":
+                item.update(additionalTextEdits=[dict(range=span(1, 0, 0), newText="use local;\n")])
+            if case == "selection-resolve":
+                item.update(data=dict(imports=["test"]))
+            if case == "selection-commit":
+                item.update(commitCharacters=[";"])
+            return [item]
         if case in ("additional", "overlap"):
             where = span(0, 0, 2) if case == "additional" else span(1, 4, 5)
             return [dict(label="Filled", textEdit=dict(range=span(1, 0, 1), newText="Filled"),

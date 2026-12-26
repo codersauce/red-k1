@@ -1,4 +1,54 @@
 #if k1/test ns copilot-tests {
+  fn(test-runtime) a-menu-selection-owns-one-offer-and-refuses-incompatible-ranges() {
+    let before = lifetime/census/live
+    let root = disk/temporary-directory("selection").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/main.txt"
+    let text = "value variable\n🌿va"
+    let _ = disk/write(path, .0, "", text, false).!
+    defer { let _ = std/files/remove(path) }
+    let a = editor/new()
+    a.root = a.project-root.store(disk/canonical(root).!)
+    let b = a.install(disk/canonical(path).!, text, :none)
+    a.start-insert(text.len())
+    a.config = config/BUILTIN.merge(config/parse("completion.inline_mode='coordinated'").!)
+    let c = a.copilot.&
+    c.enabled = true
+    a.request-completion()
+    let address = lsp/extent.{ start = .{ line = 1, character = 2 }, end = .{ line = 1, character = 4 } }
+    let capacity: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      assert(a.observe-menu-offer())
+      let word = if i % 2 == 0 "value" else "variable"
+      let short = std/json/to-value(.{ insertText = word, range = address })
+      let wrong = std/json/to-value(.{ insertText = word.concat("!"), range = address | .{ start = .0 } })
+      let prefix = std/json/to-value(.{ insertText = word.drop-right(1).concat("X"), range = address })
+      let valid = std/json/to-value(.{ insertText = word.concat("!"), range = address })
+      let missing = std/json/to-value(.{ insertText = word.concat("!") })
+      let denied = [short, wrong, prefix, missing]: span[std/json/json]
+      a.copilot-reply(:array denied)
+      assert(c.suggestion.is-empty())
+      a.copilot-reply(:array [wrong, valid])
+      assert(a.inline-visible())
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(c.offer.text, word)
+      assert-equals(c.suggestion, word.drop(2).concat("!"))
+      if i == 0 { capacity = c.offer.memory.owner.reserved() }
+      assert-equals(c.offer.memory.owner.reserved(), capacity)
+      a.completion.move(if i % 2 == 0 1 else -1)
+      assert(not a.inline-visible())
+      a.accept-copilot()
+      assert(b.data.text.matches(text))
+      mem/current-arena().pop-to-mark(mark)
+    }
+    a.completion.close()
+    assert(a.observe-menu-offer())
+    assert(c.offer.memory.owner.memory.is-none() and not a.inline-visible())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) a-hidden-reply-survives-the-read-and-cannot-be-accepted-behind-a-menu() {
     let before = lifetime/census/live
     let a = editor/new()

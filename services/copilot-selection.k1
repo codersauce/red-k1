@@ -1,0 +1,111 @@
+// An opt-in selection shares just the text of one insertion and its
+// original range. Other documents can still supply local menu entries.
+ns editor
+use std/json/json
+
+type menu-offer = {
+  ranked: u64, index: size, word: bool,
+  start: size, text: string, memory: lifetime/bytes
+}
+
+ns for menu-offer {
+  fn clear(*self) {
+    self.memory.release()
+    self.* = .0
+  }
+
+  fn active(*self): bool { self.text.non-empty() }
+
+  fn matches(*self, menu: *completion/state): bool {
+    self.active() and self.ranked == menu.ranked and self.index == menu.index
+  }
+
+  fn permits(*self, t: *doc/text, at: size, item: json): bool {
+    if not self.active() return true
+    let text = value/prop(item, "insertText")
+    if text.len() <= self.text.len() or not text.starts-with(self.text) return false
+    let range = value/field(item, "range")
+    (lsp/offset(t, value/field(range, "start")) ? -1) == self.start and
+      (lsp/offset(t, value/field(range, "end")) ? -1) == at
+  }
+}
+
+ns for app {
+  fn shareable-completion(*self, candidate: completion/item): ?lsp/patch {
+    if self.owns-multi() or self.active-snippet() return :none
+    if self.hx.enabled and self.hx-set().ranges.len != 1 return :none
+    let payload = candidate.payload
+    if payload is :null {
+      if not candidate.active-word return :none
+    } else {
+      if not value/field(payload, "command") is :null return :none
+      let format = value/field(payload, "insertTextFormat")
+      if (not format is :null) and value/number(format, -1) != 1 return :none
+      if value/elements(value/field(payload, "additionalTextEdits")).non-empty() return :none
+      require self.active().language.source(self.completion.server) is :some doc and
+        doc.server is :some s and not completion/deferred(s, payload) else { return :none }
+    }
+    require self.completion-change(candidate) is :ok change else { return :none }
+    let edit = change.main
+    if edit.stop != self.view().cursor or edit.text.is-empty() or edit.text.len() > 65536 return :none
+    for cp in std/utf8/code-points(edit.text) {
+      if cp < 32 or (cp >= 127 and cp < 160) return :none
+    }
+    // The ordinary replacement must be equivalent to typing a suffix at
+    // the caret. In particular a fuzzy match can change the typed prefix.
+    if not edit.text.starts-with(self.text().slice(edit.start, edit.stop)) return :none
+    :some edit
+  }
+
+  fn observe-menu-offer(*self): bool {
+    let c = self.copilot.&
+    let offer = c.offer.&
+    let menu = self.completion.&
+    if menu.ranked == 0 and offer.ranked == 0 return false
+    let eligible = self.copilot-allowed() and self.inline-focused() and menu.index >= 0 and
+      value/prop(value/field(self.config, "completion"), "inline_mode") == "coordinated" and
+      menu.visible(self) and menu.current(self)
+    let stamp = if eligible menu.ranked else 0
+    if stamp == offer.ranked and (stamp == 0 or menu.index == offer.index) return false
+    let previous = offer.active()
+    offer.ranked = stamp
+    offer.index = menu.index
+    if stamp != 0 and menu.selected() is :some selected and
+       self.shareable-completion(selected) is :some edit and provider-path/eligible(self, self.active()) {
+      if offer.word and selected.active-word and offer.start == edit.start and
+         offer.text == edit.text and self.copilot-current() {
+        // An explicit menu refresh hid the old projection for one frame.
+        // Repaint the matching offer without asking the provider twice.
+        return c.suggestion.non-empty()
+      }
+      offer.text = offer.memory.store(edit.text)
+      offer.start = edit.start
+      offer.word = selected.active-word
+    } else {
+      offer.memory.release()
+      offer.text = ""
+      offer.word = false
+      if not previous return false
+    }
+    // A selection change does not advance the document revision. Retire
+    // any previous request now, before handling a reply on the same tick.
+    self.schedule-copilot()
+    true
+  }
+
+  fn continue-copilot(*self) {
+    let c = self.copilot.&
+    let offer = c.offer.&
+    let b = self.active()
+    let end = offer.start + offer.text.len()
+    if b.data.id != c.id or b.generation != c.generation or self.window-identity() != c.window or
+       self.view().cursor != end or not self.inline-focused() return
+    if end < c.at or c.suggestion.len() <= end - c.at or
+       self.text().slice(offer.start, end) != offer.text return
+    // Tab accepted the ordinary word. Keep only the rest of the same
+    // proposal. The provider receives no second display notification.
+    c.suggestion = c.suggestion.drop(end - c.at)
+    offer.clear()
+    c.capture(self)
+  }
+}

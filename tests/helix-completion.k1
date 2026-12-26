@@ -21,8 +21,8 @@
     let origin = lsp/anchor/capture(a)
     let menu = a.completion.&
     menu.begin(a, 0)
-    menu.add-word("fruit\ncake")
-    menu.add-word("fresh")
+    menu.add-word("fruit\ncake", active = true)
+    menu.add-word("fresh", active = true)
     menu.rank("f", :none)
     assert(menu.selected().is-none())
     let idle = lifetime/census/live
@@ -78,7 +78,7 @@
     let menu = a.completion.&
     let at = a.view().cursor
     menu.begin(a, at)
-    menu.add-word("other")
+    menu.add-word("other", active = true)
     menu.rank("", :none)
     a.key("<Tab>")
     assert(menu.preview.pages.non-empty())

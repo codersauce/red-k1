@@ -6,6 +6,7 @@ use std/time
 
 type copilot = {
   completion: lifetime/region,
+  offer: menu-offer,
   feedback: lifetime/bytes,
   status: string,
   enabled: bool,
@@ -57,6 +58,7 @@ ns for copilot {
   fn close(*self) {
     self.clear()
     self.document.close()
+    self.offer.clear()
     self.login.close()
     self.inbox.close()
     if self.server is :some s { s.shutdown() }
@@ -72,7 +74,7 @@ ns for copilot {
     self.generation = b.generation
     self.revision = b.data.revision
     self.at = a.view().cursor
-    self.window = a.focus
+    self.window = a.window-identity()
     self.since = time/read-cpu-counter()
   }
 }
@@ -165,7 +167,10 @@ ns for app {
 
   // A filter with no matches is still editable but has no visible menu.
   fn inline-covered(*self): bool {
-    self.completion.visible(self) or self.copilot.login.open() or self.chat.asking() or
+    let offer = self.copilot.offer.&
+    let menu = self.completion.&
+    let covered = if offer.active() not (offer.matches(menu) and menu.current(self)) else menu.visible(self)
+    covered or self.copilot.login.open() or self.chat.asking() or
       self.shortcuts.open or self.comparison.open or self.browser.open or self.dialog-worker().is-some()
   }
 
@@ -188,6 +193,7 @@ ns for app {
     // no suggestion. Escape then uses the recorded edit position.
     if not automatic {
       self.completion.close()
+      self.copilot.offer.clear()
       if not self.hx.enabled { self.vim.insertion.mapped-motion = true }
     }
     let c = self.copilot.&
@@ -214,13 +220,14 @@ ns for app {
     let c = self.copilot.&
     let b = self.active()
     b.data.id == c.id and b.data.revision == c.revision and b.generation == c.generation and
-      self.view().cursor == c.at and self.focus == c.window and self.inline-focused()
+      self.view().cursor == c.at and self.window-identity() == c.window and self.inline-focused()
   }
 
   fn copilot-reply(*self, result: json) {
     let c = self.copilot.&
     if not self.copilot-current() return
     for item in value/elements(result.get("items") ? result).take(8) {
+      if not c.offer.permits(self.text(), c.at, item) continue
       require insertion-for(self.text(), c.at, item) is :some text else { continue }
       c.completion.reset()
       c.suggestion = text.copied-in(c.completion.space())
@@ -296,6 +303,10 @@ ns for app {
       }
     })
     let trigger = value/record(.{ triggerKind = if c.automatic 2 else 1 })
+    if c.offer.active() {
+      let range = lsp/extent.{ start = lsp/locate(self.text(), c.offer.start), end = lsp/locate(self.text(), c.at) }
+      trigger = value/with-field(trigger, "selectedCompletionInfo", value/record(.{ range, text = c.offer.text }))
+    }
     let payload = value/with-field(params, "context", trigger)
     c.message-id = srv.request("textDocument/inlineCompletion", std/json/to-string(payload))
     c.since = time/read-cpu-counter()
@@ -304,6 +315,7 @@ ns for app {
   fn poll-copilot(*self): bool {
     let c = self.copilot.&
     let changed = self.suggest-copilot()
+    if self.observe-menu-offer() { changed = true }
     if c.login.tick() { changed = true }
     if c.attached != 0 and self.lookup(c.attached).is-none() {
       c.document.close()

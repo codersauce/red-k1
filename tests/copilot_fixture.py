@@ -40,6 +40,7 @@ def main():
     log = Path(sys.argv[1])
     mode = sys.argv[2] if len(sys.argv) > 2 else "normal"
     pending = None
+    postponed = False
     codes = 0
     with log.open("a", encoding="utf-8") as out:
         for msg in listen():
@@ -74,8 +75,9 @@ def main():
             if method == "initialize":
                 result = {"capabilities": {"textDocumentSync": 1}}
             elif method == "textDocument/inlineCompletion":
-                if mode == "delayed":
+                if mode == "delayed" or (mode == "selected-hold" and not postponed):
                     pending = msg["id"]
+                    postponed = True
                     continue
                 if mode == "held":
                     end = time.monotonic() + 8
@@ -90,6 +92,12 @@ def main():
                     "insertText": "suggested", "providerData": {"marker": "fixture"},
                     "command": {"command": command, "arguments": [42]},
                 }
+                if mode in ("selected", "selected-hold"):
+                    selected = msg["params"]["context"].get("selectedCompletionInfo")
+                    if selected:
+                        item.update(insertText=selected["text"] + "_tail", range=selected["range"])
+                    else:
+                        item.update(insertText="_plain")
                 if mode == "prefix":
                     item["insertText"] = "🌿fix\nnext"
                     item["range"] = {

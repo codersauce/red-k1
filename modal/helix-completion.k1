@@ -13,6 +13,9 @@ ns for app {
 
   fn hx-completion-key(*self, key: string): bool {
     let menu = self.completion.&
+    // Ctrl-L accepts the whole visible proposal in a single undo step.
+    // Let the ordinary inline action handle it before applying the word.
+    if key == "<C-l>" and self.inline-visible() return false
     if key == "<C-c>" { menu.close(); return true }
     if menu.hits.non-empty() {
       let step: size = if key is {

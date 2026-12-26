@@ -105,7 +105,10 @@ ns for app {
       let action = value/prop(keys, setting-key(key))
       if action == "RequestCompletion" { self.request-completion(); return true }
       if action == "RequestInlineCompletion" { self.request-copilot(false); return true }
-      if action == "AcceptInlineCompletion" and menu.visible(self) return true
+      if action == "AcceptInlineCompletion" and menu.visible(self) {
+        self.accept-copilot()
+        return true
+      }
     }
     if menu.origin.document == 0 return false
     if not menu.tracking(self) {

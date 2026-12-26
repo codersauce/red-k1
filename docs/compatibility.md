@@ -212,6 +212,16 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 - **Updates.** `red-k1 update --check` looks for the latest stable K1 release. `:update` runs the updater in a child process and retains the outcome in `:jobs`. This preview ships without a trusted release key or a standalone installation receipt. An ordinary source build cannot replace itself. Desktop packages need their own installer. See [update verification](testing.md#verify-an-update-offline).
 - **Distribution.** Local packages ran on Apple Silicon macOS and Debian x86-64 under QEMU. Intel Mac binaries passed architecture and signature checks only. Windows x86-64 builds use MinGW. The terminal ZIP and desktop installer ran in a disposable Wine profile. Native Intel Mac and Windows validation, release signing and notarization remain open. See [builds and checks](testing.md#cross-build-for-intel-macs-and-windows).
 
+### Coordinated completion
+
+Set `inline_mode = "coordinated"` under `[completion]` to let Copilot finish a menu choice. Copilot must already be enabled and the active file must pass its normal access checks. The default is `"popup_first"`.
+
+- When you select an eligible item, K1 sends its text and UTF-16 replacement range as `selectedCompletionInfo`. This is in addition to the active file that Copilot normally receives. Changing the selection cancels the old request.
+- A word from another buffer stays in the local menu. This includes words from excluded files. If you insert a word into an eligible document, it becomes part of that document’s text.
+- A server suggestion must keep the typed prefix intact and end at the caret. K1 omits snippets, commands, extra edits, unresolved imports, control characters and multiple cursors. An unresolved choice could still acquire an edit elsewhere.
+- With `va` typed and `value` selected, the preview might read `value_tail`. Press Ctrl-L for the whole suggestion. In Vim, Tab or Enter first inserts `value`. In Helix, Tab moves between choices and Enter applies the word. The remaining `_tail` stays visible and can still be accepted.
+- The Helix preview includes the provider’s suffix before Ctrl-L so the entire edit is visible. Escape from a standalone suggestion dismisses it and returns to Normal mode in one keypress.
+
 ### Vim Insert bindings
 
 K1 keeps the defaults from the pinned editor. Add any of these bindings under `[keys.insert]` to use newer Vim commands. Ctrl-C finishes the insertion.

@@ -96,11 +96,13 @@ ns for app {
       limit
     }
     query.scan-buffer(self.text())
+    // Candidates from other files are for local completion only.
+    let active = query.words.len
     for b in self.buffers {
       if query.words.len >= limit or query.remaining == 0 break
       if b.data.id != self.completion.origin.document query.scan-buffer(b.data.text.&)
     }
-    for word in query.words { self.completion.add-word(word) }
+    for word in query.words { self.completion.add-word(word, active = it-index < active) }
   }
 }
 

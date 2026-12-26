@@ -13,6 +13,7 @@ type item = {
   sort: string,
   kind: size,
   preferred: bool,
+  active-word: bool,
   payload: json
 }
 
@@ -30,6 +31,7 @@ fn server-item(entry: json): ?item {
     sort        = value/str(value/field(entry, "sortText"), name),
     kind        = value/number(value/field(entry, "kind"), 0),
     preferred   = value/yes(value/field(entry, "preselect"), false),
+    active-word = false,
     payload     = entry
   }
 }
@@ -56,6 +58,7 @@ type state = {
   original: lsp/extent,
   items: list[item],
   hits: list[hit],
+  ranked: u64,
   index: size,
   first: size,
   manual: bool
@@ -150,7 +153,7 @@ ns for state {
     else return
     self.rank(string/wrap-bytes(bytes.as-span()), :none)
   }
-  fn add-word(*self, word: string) {
+  fn add-word(*self, word: string, active: bool) {
     let arena = self.memory.space()
     let label = word.copied-in(arena)
     self.items.append-in(arena, .{
@@ -161,6 +164,7 @@ ns for state {
       detail      = "",
       kind        = 1,
       preferred   = false,
+      active-word = active,
       payload     = :null
     })
   }
@@ -209,6 +213,8 @@ ns for state {
   }
 
   fn rank(*self, query: string, keep: ?string) {
+    // A reply can replace the candidate under a stationary menu cursor.
+    self.ranked = std/time/read-cpu-counter()
     self.hits.clear()
     self.first = 0
     self.preview.clear()

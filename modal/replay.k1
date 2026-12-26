@@ -514,6 +514,7 @@ ns for app {
     // Delay until the whole key has updated both document and insertion point.
     if self.copilot.enabled and self.mode is :insert and self.view().buffer-id == id and
        self.active().data.revision != revision {
+      if self.copilot.suggestion.non-empty() and self.copilot-current() return
       self.schedule-copilot()
     }
   }

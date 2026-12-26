@@ -38,12 +38,14 @@ fn accept(a: *app, chosen: item, commit: string, allow-command: bool): bool {
   let menu = a.completion.&
   let origin = menu.origin
   let server = menu.server
+  let keep = commit.is-empty() and a.copilot.offer.active() and a.inline-visible()
   // The Helix preview releases the menu with the edit. Serialize its
   // arguments into this event's scratch before the menu goes away.
   let params = if allow-command and server != 0 and menu.current(a) command-params(chosen.payload) else ""
   if menu.selection.is-some() {
     if a.hx-accept-completion() is :err issue { a.warn(issue); return false }
   } else if not a.insert-completion(chosen, commit) return false
+  if keep a.continue-copilot()
   if params.non-empty() accepted-command(a, origin, server, params)
   true
 }

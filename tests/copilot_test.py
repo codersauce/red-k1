@@ -35,7 +35,7 @@ class CopilotTest(unittest.TestCase):
         args = [token for flag in flags for token in ("-c", flag)]
         e = Editor(self.root, [*args, file or self.source])
         self.addCleanup(e.close)
-        e.sees("NORMAL")
+        e.sees(" NOR " if "editing_model=helix" in options else "NORMAL")
         return e
 
     def records(self, method=None):
@@ -63,6 +63,105 @@ class CopilotTest(unittest.TestCase):
         e.send("\x1b", frame=False)
         e.sees("NORMAL")
         e.quit(":wq\r")
+
+    def test_coordinated_menu_sends_the_active_word_then_keeps_the_offered_tail(self):
+        self.source.write_bytes("🌿v\nvalue variable\n".encode())
+        e = self.start(None, "copilot.enabled=true", "completion.inline_mode=coordinated",
+                       "completion.auto_trigger=true", "completion.debounce_ms=1", mode="selected")
+        e.send("Aa", frame=False)
+        e.sees("buffer│")
+        first = self.expect(e, "textDocument/inlineCompletion")
+        self.assertEqual(first["context"], {
+            "triggerKind": 2, "selectedCompletionInfo": {"text": "value", "range": {
+                "start": {"line": 0, "character": 2}, "end": {"line": 0, "character": 4},
+            }},
+        })
+        e.sees("🌿value_tail")
+        e.send("\x0e", frame=False)
+        e.sees("🌿variable_tail")
+        e.send("\t", frame=False)
+        e.wait(lambda: "buffer│" not in e.screen and "🌿variable_tail" in e.screen)
+        self.assertFalse(self.records("workspace/executeCommand"))
+        e.send("\x0c", frame=False)
+        self.expect(e, "workspace/executeCommand")
+        self.save_accepted(e)
+        self.assertEqual(self.source.read_bytes(), "🌿variable_tail\nvalue variable\n".encode())
+        self.assertEqual(len(self.records("workspace/executeCommand")), 1)
+
+    def test_a_word_from_another_file_stays_local_even_when_the_menu_can_share(self):
+        for name in (".env", "other.txt"):
+            with self.subTest(name=name):
+                self.log = self.root / f"{name}.jsonl"
+                other = self.root / name
+                other.write_bytes(b"variable_elsewhere\n")
+                self.source.write_bytes(b"v\nvalue\n")
+                e = self.start(other, "copilot.enabled=true", "completion.inline_mode=coordinated",
+                               "completion.auto_trigger=true", "completion.debounce_ms=1", mode="selected")
+                e.send(":edit main.txt\r", frame=False)
+                e.sees("main.txt")
+                e.send("Aa", frame=False)
+                e.sees("variable_elsewhere")
+                e.sees("value_tail")
+                e.send("\x0e", frame=False)
+                e.wait(lambda: "value_tail" not in e.screen and "variable_elsewhere" in e.screen)
+                e.pump_for(.35)
+                self.assertNotIn("variable_elsewhere", self.log.read_text())
+                e.send("\t", frame=False)
+                e.wait(lambda: "variable_elsewhere" in e.screen and "buffer│" not in e.screen)
+                e.send("\x1b", frame=False)
+                e.sees("NORMAL")
+                e.quit(":q!\r")
+                self.assertEqual(self.source.read_bytes(), b"v\nvalue\n")
+                self.assertEqual(other.read_bytes(), b"variable_elsewhere\n")
+                self.assertEqual([r["params"]["context"]["selectedCompletionInfo"]["text"]
+                                  for r in self.records("textDocument/inlineCompletion")
+                                  if "selectedCompletionInfo" in r["params"]["context"]], ["value"])
+
+    def test_selection_change_cancels_a_held_suggestion_without_showing_it(self):
+        self.source.write_bytes(b"v\nvalue variable\n")
+        e = self.start(None, "copilot.enabled=true", "completion.inline_mode=coordinated",
+                       "completion.auto_trigger=true", "completion.debounce_ms=1", mode="selected-hold")
+        e.send("Aa", frame=False)
+        first = self.expect(e, "textDocument/inlineCompletion")
+        self.assertEqual(first["context"]["selectedCompletionInfo"]["text"], "value")
+        e.send("\x0e", frame=False)
+        second = self.expect(e, "textDocument/inlineCompletion", 2)
+        self.assertEqual(second["context"]["selectedCompletionInfo"]["text"], "variable")
+        e.sees("variable_tail")
+        self.expect(e, "textDocument/didShowCompletion")
+        records = self.records()
+        ids = [m["id"] for m in records if m.get("method") == "textDocument/inlineCompletion"]
+        methods = [m.get("method") for m in records]
+        self.assertEqual(len(set(ids)), 2)
+        cancel = methods.index("$/cancelRequest")
+        self.assertEqual(records[cancel]["params"]["id"], ids[0])
+        self.assertLess(cancel, [i for i, name in enumerate(methods) if name == "textDocument/inlineCompletion"][1])
+        seen = self.records("textDocument/didShowCompletion")
+        self.assertEqual([m["params"]["item"]["insertText"] for m in seen], ["variable_tail"])
+        self.assertFalse(self.records("workspace/executeCommand"))
+        e.send("\x1b", frame=False)
+        e.sees("NORMAL")
+        e.quit()
+
+    def test_helix_escape_with_a_suggestion_returns_to_normal_before_the_next_key(self):
+        self.source.write_bytes(b"v\nvalue variable vector\n")
+        e = self.start(None, "editing_model=helix", "completion.inline_mode=coordinated",
+                       "copilot.enabled=true", mode="selected")
+        e.send("Aa", frame=False)
+        e.sees("va_plain")
+        e.send("\x1b", frame=False)
+        e.sees(" NOR ")
+        self.assertNotIn("_plain", e.screen)
+        e.send("x", frame=False)
+        e.wait(lambda: " NOR " in e.screen and "1 va" in e.screen)
+        e.send(":w\r", frame=False)
+        e.saved(self.source)
+        self.assertEqual(self.source.read_bytes(), b"va\nvalue variable vector\n")
+        e.send("u", frame=False)
+        e.wait(lambda: "1 va" not in e.screen)
+        e.quit(":wq\r")
+        self.assertEqual(self.source.read_bytes(), b"v\nvalue variable vector\n")
+        self.assertFalse(self.records("workspace/executeCommand"))
 
     def test_only_a_focused_insert_request_can_open_a_document(self):
         e = self.start(None, "copilot.enabled=true", "copilot.debounce_ms=60000",

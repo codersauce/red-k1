@@ -1269,6 +1269,16 @@ the provider reply behind a visible menu. It waits for a second protocol
 exchange before checking that the provider has received no display notice.
 Closing the menu must reveal the same proposal and send one notice.
 
+With the same local provider, run [copilot_selection.py](copilot_selection.py)
+and [copilot_server.py](copilot_server.py) against the reference terminal.
+These opt into coordinated completion. Check each selection and its UTF-16
+range, provider display and acceptance notifications, every saved edit and
+each undo through restoration. The Helix comparison checks the extra
+visible suffix independently. The server comparison keeps a choice that
+may need imports local. Add `--strict` to expose either difference. The
+[process tests](../copilot_test.py) also check a late reply after cancellation
+and ensure browsing words from two other files sends neither candidate.
+
 ## Compare a fresh installation
 
 Run `python3 tests/parity/welcome_panel.py .cache/editor-update/target/release/red` against the 0.17.0 editor or the current comparison build. The [Welcome checks](welcome_panel.py) replay key and mouse choices, help, small windows and paging through the installed notes. They verify both version strings and account for the extra digit in the Rust title before comparing styled cells. Add `select --themes` to check both selected cards and the return to editing under every bundled theme.
