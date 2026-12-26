@@ -203,6 +203,29 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
+## 26 December 2026
+
+### Rechecking Agent tools and plugin requests on the frozen Mac terminal
+
+The unchanged Apple Silicon terminal at `bcb9dd0d` (`bb70081988de`) ran additional offline fixtures against complete Rust `80d78e10` (`7f2a213e0d81`). The [earlier workspace checks](#rechecking-the-approved-directory-during-an-agent-session) remain separate.
+
+| Suite | Scope and results |
+| --- | --- |
+| [Agent tools](../tests/parity/agent_tools.py) | 221 replies and 14 final screens, covering clean and unsaved files, pages, splits, replacements, nested and filtered directories, navigation boundaries and overlapping notes |
+| [Agent writes](../tests/parity/agent_writes.py) | The 11 `WRITES` cases matched 19 frames, 103 replies and 11 file checks. This run excluded `DECISIONS`. |
+| [Agent language requests](../tests/parity/agent_language.py) | 20 screens, 192 replies and 43 rename messages |
+| [Follow](../tests/parity/agent_follow.py) | 77 frames including 56 styled previews, 60 replies and 16 prompts |
+
+A separate run on the same terminal pair passed all 20 groups.
+
+- Seven [Lua composer groups](../tests/parity/lua_composer.py) covered 25 histories, 109 grids, 26 owner replies and 25 history checks.
+- Four [plugin request groups](../tests/parity/plugin_requests.py) covered 16 histories and 54 styled screens.
+- Nine [inlay hint groups](../tests/parity/inlay_hints.py) covered 35 histories, 55 grids, 31 callbacks and 40 requests.
+
+### Static builds for Inline Assist draft transfer
+
+At [`ece59556`](#opening-an-inline-assist-discussion-as-an-agent-draft), static checks passed for the Windows x64 console (`168a82632663`) and GUI (`be4ccbe4da8b`) and the Intel Mac terminal (`78f790d0a0db`) and desktop (`64bae44e77f0`). These checks did not launch the applications.
+
 ## 25 December 2026
 
 ### Opening an Inline Assist discussion as an Agent draft
