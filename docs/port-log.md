@@ -220,6 +220,10 @@ The [offline comparison](../tests/parity/inline_jobs.py) passed five of five gro
 
 K1 passed `make check`, 1,289 sanitizer tests and 29 process tests. The 26 groups against the complete pinned terminal also repeated the pending, applied, disabled and [draft transfer](#opening-an-inline-assist-discussion-as-an-agent-draft) checks from `ece59556`. No trial used a live provider.
 
+The clean Apple Silicon archive at `2e49fa69` (terminal SHA-256 prefix `efd8e8d51760`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,289 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 343.007 seconds. Strict signature verification and hidden AppKit checks passed, including keys, wheel movement, undo, paste and a 1080×680 capture. The benchmark took 2,196 ms for 100,000 moves and redraws with a guest and other checks active.
+
+The frozen terminal passed all 31 groups across five suites against `7f2a213e0d81`. The 20 background histories repeated 130 styled screen matches and 20 writes per editor alongside the previous 26 groups. The separate timing checks against each Rust reference repeated two matching and two independently verified writes per editor.
+
 ### Searching files and refreshing a large picker
 
 The frozen Mac `bc8e6b70` terminal (`5777a43ca8b5`) passed 20 of 20 groups against complete Rust `80d78e10` (`7f2a213e0d81`).
