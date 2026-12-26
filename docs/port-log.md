@@ -208,6 +208,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Isolating the Rust changes for interrupted language server requests
+
+The Mac comparison started from the [isolated #612 client tree](#upstream-source-and-dependency-check) `cdd0a717cba5b76c5ed8005227b57a5209af1df3` and applied all seven source changes in [PR #623](https://github.com/codersauce/red/commit/881ac1915ccca24c3d02033f17e9506962513d3b). One unchanged context line needed adjustment where the stderr watcher was absent. The 526 added lines and 51 removed lines matched the original diff in order. The resulting tree was `b225975a174bc5180afd9dba7a392f72f57df3ab`.
+
+The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 141 seconds and warned that `end` was unused. The Red 0.17.0 terminal had SHA-256 `2e9d2abe20d6941defd814db45e2e41f66168b64309e9b1975b3755446bc636d`. A rebuild produced identical bytes. This was an isolated Rust build. The editor comparison target stayed at `80d78e10`.
+
 ### Inspecting glibc requirements in two Linux terminal packages
 
 Host-side inspection verified the packaged x86-64 terminal bytes from the Debian guests at `4f102010` (`6a38c8476e99`) and `eb84d451` (`5d1b951e9a8d`). The ELF version requirements, dynamic symbols and version indexes showed 173 glibc imports and 14 required glibc versions in each executable. Neither had weak version records.
