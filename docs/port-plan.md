@@ -184,6 +184,12 @@ Start with [editor.k1](../editor.k1) and [build.k1](../build.k1). Give the long 
 - Require side-by-side automated comparisons, native platform checks and real workflow trials before sign-off. Record untested hardware or integrations as blocked. A passing Linux run or Windows emulation alone cannot establish native behavior on another platform.
 - Integrate tested changes in the primary K1 checkout on `main`. Keep the local issue monitor responsible for issues opened by `kolemannix` and their author’s follow-ups. The fleet delivers patches. Keep Git pushes and pull requests outside this workflow.
 
+**Decisions from December 26, 2026 (UTC)**
+
+- Opening Flare with Alt-G may start the configured provider. Send editor context only when the user submits a question. Limit it to eligible file and terminal names, window layout, shortcuts, plugin descriptions, selected settings and recent Flare questions and results. Omit protected names, document contents, terminal output and credentials. Honor the editor’s AI restrictions.
+- Allow Flare to move the cursor, change layout and apply undoable edits in memory. Ask for confirmation before lasting effects, including saves, deletion, quitting, plugin execution and opening external links. Show what will happen and what it affects. Stop the sequence if the target changes, a step fails or the user cancels.
+- With Copilot enabled and `completion.inline_mode = "coordinated"`, share only selected words from the active file or simple text completions from its current language server. The active file must pass the normal exclusions. Other buffers may contribute to the local menu only. Keep snippets, commands and additional edits out of the selection sent to Copilot. Preserve `popup_first` as the default.
+
 ### 1. Make missing behavior visible
 
 Create a machine-readable checklist in `tests/parity/`. Each row needs a stable feature ID, Rust source or scenario, mode and platform, expected behavior, K1 owner, test or manual procedure, result and tested revisions. Start unverified. Track missing, partial, blocked and verified items separately.
