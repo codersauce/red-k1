@@ -208,6 +208,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Keeping overlapping Inline Assist requests with their files
+
+At `e7dbf71f` (tree `13c0a84f5f93`), the default inline prompt can keep 16 other requests running or awaiting review alongside the current one. At the limit, use Space then `H` to finish or forget a request. Each result stays with its original target. When the original split still exists, K1 opens the diff there and keeps the other file visible. After a source revision change, the proposal remains available for inspection.
+
+In the first Mac development trial the second prompt reopened the waiting request. Later changes corrected selection across files and marker colors for requests in the same file. The [local checks](../tests/inline-jobs.k1) covered 32 switches with one child process, forgetting a request and reaching the capacity limit. K1 passed `make check`, 1,291 sanitizer tests and 29 assist and history process tests.
+
+The [paired driver](../tests/parity/inline_parallel.py) controlled the order of two local replies. The final run passed all 33 groups against complete Rust `80d78e10` (`7f2a213e0d81`), including the [earlier 31 groups](#reopening-a-running-or-ready-inline-assist-request). The two new groups matched 138 styled frames across eight workflows with 16 turns per editor. The published Red 0.17.0 comparison matched the same 138 frames in eight workflows before the final draft change.
+
+After correcting the draft case, both references matched 16 of 16 frames with one provider request and two unchanged files. Two additional window cases per reference checked 30 direct frames, including all 17 same-file frames, plus three independent split checks and three exact saves per editor. A focused set against the complete terminal also covered 65 prompt checks for splits, widths, drafts and styles. All providers were local fixtures.
+
 ### Checking automatic previews in the Debian guest
 
 The offline Debian 12 QEMU guest at [`eb84d451`](#checking-a-path-before-opening-an-automatic-preview) used four vCPUs and 8 GiB of memory. It verified 1,942 inputs. The normal and 128 MiB self-checks, 22 keyboard protocol checks and 1,282 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 681 with seven skips in 648.951 seconds. The guest and host verified package `fa454d8bfb3b` and the identical built and installed terminals (`5d1b951e9a8d`). Each passed 63 replays.
