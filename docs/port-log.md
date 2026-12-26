@@ -216,7 +216,7 @@ Against complete Linux Rust `80d78e10` (`3618bfeba7cc`), seven local Git branch 
 
 ### Checking the earlier Agent workspace build under Wine
 
-The Windows x64 pair at [`bcb9dd0d`](#rechecking-the-approved-directory-during-an-agent-session) ran under Wine 8 in an offline QEMU guest. Seven input hashes were verified three times. The smoke test passed console, desktop, Helix, Lua, child deadline, protected save and recovery checks. The host verified the 1072×634 frame (`65ce79caea86`) and 160×168 picture pixels (`dc6537aff797`).
+The Windows x64 pair at [`bcb9dd0d`](#rechecking-the-approved-directory-during-an-agent-session) ran under Wine 8 in an offline QEMU guest. Seven input hashes were verified three times. The smoke test passed console, desktop, Helix, Lua, the standard blocked worker deadline, protected save and recovery checks. The host verified the 1072×634 frame (`65ce79caea86`) and 160×168 picture pixels (`dc6537aff797`).
 
 The extra checks covered ten exports, seven filetypes, a callback, a language pack and cleanup across 26 folders. Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. Recovery verified folder reuse, an intact 1,010-byte draft and distinct `trial` and `Trial` names. The run did not cover Agent-specific behavior or native Windows.
 
