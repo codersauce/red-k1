@@ -208,6 +208,37 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Retrying a language lookup while its caller still needs the answer
+
+At `7672636e` (tree `853937655c17`), [K1 retries nine read operations](../services/lsp-retry.k1) when the server returns both `-32801` and `Content modified`, ignoring ASCII case. They cover hover, signature help, completion, definitions, declarations, implementations, references, document symbols and type definitions. The original packet, request ID and 20-second deadline stay in force. Pauses start at 100 ms, double through 200, 400 and 800 ms, then stay at one second.
+
+Before retrying, K1 checks that the caller and document are still current. Escape cancels completion even at column one, where the cursor can stay put. Failed Helix `gy` lookups explain the failure. A failed type lookup from a focused hover leaves the card open. The retry rule excludes edits and commands.
+
+Early Mac development checks covered eight histories and 16 screens. A separate set passed two of three checks. The first negative cases exposed different request counts after dismissal and a missing loading notice. A later change restored the type lookup warning. Four new K1 tests covered cancellation over 32 cycles and the original timeout. All 1,295 sanitizer tests passed.
+
+The [paired driver](../tests/parity/lsp_retry.py) ran 18 histories against the [isolated #623 terminal](#isolating-the-rust-changes-for-interrupted-language-server-requests) (`2e9d2abe20d6`). It matched 35 styled screens, 37 paired requests and two callbacks per editor. After dismissal Rust sent two more requests. Once the driver waited for Insert mode before dismissing completion, six focused histories matched 12 screens and six paired requests. Strict comparison still rejected the two extra requests.
+
+The first wider run against complete Rust `80d78e10` (`7f2a213e0d81`) passed 53 of 56 groups. Four diagnostic icon cases in two groups used fallback settings in the pinned editor. Two Vim hover command histories in the third group differed on four frames with counts after Escape. Separate comparisons matched all 28 icon screens with the isolated configuration build (`5cfdb4d4e5d2`) and all ten hover screens plus two requests with the isolated Escape build (`62e3f5e31ed3`).
+
+The final Mac development run against `7f2a213e0d81` excluded those six histories and added definition messages. All 57 groups passed. Save counts are per editor.
+
+| Suite | Groups | Histories | Checks |
+| --- | ---: | ---: | --- |
+| Helix language commands | 37 | 184 | 1,030 direct screens, six #535 controls, 201 requests and 78 saves |
+| Hover locations | 3 | 12 | 90 direct screens, six cursor controls, 18 requests and 24 saves |
+| Completion resolution | 9 | 43 | 363 direct screens, 12 controls, 124 saves and 84 matching requests with four additional K1 requests |
+| Plugin requests | 4 | 16 | 54 frames |
+| Language server ping | 2 | 7 | 52 screens, 14 empty queries and 14 saves, including two differences between eligible recipients |
+| Definition messages | 2 | 8 | 29 screens and 11 requests |
+
+The [port plan](port-plan.md) at `43386f37` separately records the approved Flare permissions and opt-in completion sharing decisions. Implementation and verification of those decisions remain separate work.
+
+### Checking workspace exclusions in the Debian guest
+
+At `bc8e6b70`, an offline Debian 12 x86-64 guest with 8 GiB of memory and four virtual CPUs verified 1,945 inputs. The terminal (`6b661c39a654`) passed `make check`, self-checks at normal and 128 MiB limits, 22 keyboard checks and 1,282 tests in each ordinary, optimized and sanitizer run. The process suite passed 683 with eight skips in 651.946 seconds. Both built and installed terminals passed 63 replays. The host verified the package (`1fdb145dce6a`) and extracted a byte-identical executable.
+
+Against complete Linux Rust `80d78e10` (`3618bfeba7cc`), workspace paths matched four responses and their screens. Content requests matched four styled screens, four Lua replies and four first-match events. Against the isolated workspace build (`61d6fb713836`), the [worktree checks](../tests/parity/worktree_excludes.py) queried directory listings, filenames and file contents twice per editor across 21 layouts. Sixteen matched directly and five used independent controls.
+
 ### Upstream source and dependency checks on December 26
 
 At 00:55:00–00:55:35 UTC, Rust Red’s main branch advanced three commits from `5c2cefd6` to `f55a71a0`. The diff covered 16 files with 1,443 additions and 312 deletions. The Cargo files stayed unchanged.
@@ -227,6 +258,8 @@ The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin r
 The library test build used `cargo +1.99.1 test --locked --offline --release -j4 -p red --lib --no-run --message-format=json` and took 162 seconds. The test executable had SHA-256 `201f3b14c4bedfa87f2c3641eb94bfea5c7985a6fb781c95217f0d8ac200fa27`. All eight new Rust tests passed with 3,514 filtered out. The terminal executable stayed byte-identical.
 
 In an early Mac probe, a local server using standard input and output rejected the first two hover requests with `-32801` (Content Modified). The isolated terminal (`2e9d2abe20d6`) sent the same ID and parameters at 0, 105 and 314 ms and displayed the hover card. The original full Rust terminal (`7f2a213e0d81`) and the K1 development build at `e7dbf71f` each sent one request and displayed no card. These timings describe that probe alone.
+
+At `7672636e`, the [preparation script](../tests/parity/prepare_lsp_reference.py) with `--retry` reproduced tree `b225975a` exactly in a fresh local clone. The Linux cross-build used the Debian wrappers and `cargo +1.99.1 build --locked --offline --release --target x86_64-unknown-linux-gnu -j3 -p red --bin red`. It took 145 seconds with the same unused `end` warning. The executable SHA-256 was `2794691e4fa29d862be7d287edfc0b11f8a2dfa231fe06cff539d1f16ecacd34`. Linux checks at this stage were static only.
 
 ### Inspecting glibc requirements in two Linux terminal packages
 
