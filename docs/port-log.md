@@ -238,6 +238,10 @@ The final development run passed 18 of 18 groups against complete Rust `80d78e10
 
 The complete pinned run also covered 16 default menu histories with 62 screens, six command histories with 42 screens, 12 previews with 36 screens and 25 saves per editor, account checks and protocol version 5 sessions.
 
+The clean Apple Silicon archive at `849ef7af` (terminal SHA-256 prefix `72c16790eb9f`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,296 tests in each ordinary, optimized and sanitizer run. The process suite passed 704 with three skips in 352.344 seconds. The desktop passed strict signature verification and hidden AppKit checks including native input and a 1080×680 PNG. The benchmark took 2,029 ms for 100,000 moves with a guest active. Cross-builds overlapped validation.
+
+The frozen terminal repeated all 18 groups against the original complete Rust terminal (`7f2a213e0d81`). All passed with the same counts and independent checks as the development run above.
+
 Static checks at `849ef7af` covered the Windows x64 console (`4b70c022eab7`) and desktop (`cf783185a4af`) and the Intel Mac terminal (`6769da48aca5`) and desktop (`fb3e50969acb`). Neither pair ran in these checks.
 
 ### Retrying a language lookup while its caller still needs the answer
