@@ -208,6 +208,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Preparing a text-only Rust comparison for Flare
+
+Applying [PR #599](https://github.com/codersauce/red/pull/599) alone to `80d78e10` failed because some files were missing and other changes conflicted. The [preparation script](../tests/parity/prepare_flare_reference.py) at `4cb0af1e` starts from `f55a71a0` and checks that `src/guide`, `src/editor/guide*` and `src/ui/guide*` remain byte-identical to that revision. A fresh preparation reproduced tree `bd98d1b5eaf9c8395e8f1b21072d5ac7605effe1`.
+
+Four files differ from `f55a71a0`. The manifest and lockfile use the package versions at `80d78e10`, including Vimlet 0.2.1. The manifest enables the `term` feature in `nix` and names the already locked `shlex` and `libm` packages as direct dependencies. Embedded terminals are disabled. The comparison disables graphics detection in `src/images/terminal/asked.rs` and stops if `src/mermaid.rs` tries to draw a diagram. Its scope is text-only Flare outside tmux. The complete comparison target remains `80d78e10`.
+
+The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin red` took 148 seconds and produced eight warnings about unused code related to the excluded features. The Red 0.17.0 terminal had SHA-256 `fa0054ebaeb51542978bfea5447b744eece20752248cf41a087628d44192d2b1`.
+
+The Rust library test build used the same release settings with `--lib --no-run --message-format=json` and took 217 seconds. The test executable had SHA-256 `618247c0ae822c75ecd1b42954a948e1f60cb6b1b5f67a341ecdef6e46afdc4e`. All 31 selected tests for `guide`, `ui::guide*` and `editor::guide::motion` passed with 3,873 filtered out. No embedded terminal tests ran.
+
+In an initial probe, a temporary local provider recorded startup when Alt-G opened Flare and a request on submission. K1 at `849ef7af` showed no Flare interface in that probe. No live model was involved.
+
 ### Extending a selected completion with Copilot
 
 At `849ef7af` (tree `a8a7376919c5`), [coordinated completion](compatibility.md#coordinated-completion) is opt-in. The default remains `popup_first`. With Copilot enabled, K1 checks the active file and current selection before sending the selected text and its UTF-16 replacement range. It accepts words from the active file and simple edits from that file’s language server that preserve the typed prefix and end at the caret.
