@@ -222,7 +222,13 @@ A separate run on the same terminal pair passed all 20 groups.
 - Four [plugin request groups](../tests/parity/plugin_requests.py) covered 16 histories and 54 styled screens.
 - Nine [inlay hint groups](../tests/parity/inlay_hints.py) covered 35 histories, 55 grids, 31 callbacks and 40 requests.
 
-### Static builds for Inline Assist draft transfer
+### Archive and static builds for Inline Assist draft transfer
+
+The clean Apple Silicon archive at `ece59556` (terminal SHA-256 prefix `3fe933eaa8c7`) passed self-check, 22 keyboard checks, 63 direct replays and 1,287 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 363.295 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks for draft input, paste, wheel movement and keys with a 1080×680 capture. The benchmark took 2,012 ms for 100,000 moves and redraws while QEMU and other checks ran.
+
+The frozen terminal repeated all 26 groups against `7f2a213e0d81` with the same scope as the [development checks](#opening-an-inline-assist-discussion-as-an-agent-draft). The separate `--dialogs` runs against the pinned terminal and published Red 0.17.0 each checked ten grids and cursors including eight styled dialogs.
+
+The earlier frozen `60fbc4aa` build (`bd388bc3f8fd`) separately matched all 145 [Inline prompt screens](../tests/parity/inline_prompt.py) against `7f2a213e0d81`. With style checks included, all 157 checks passed.
 
 At [`ece59556`](#opening-an-inline-assist-discussion-as-an-agent-draft), static checks passed for the Windows x64 console (`168a82632663`) and GUI (`be4ccbe4da8b`) and the Intel Mac terminal (`78f790d0a0db`) and desktop (`64bae44e77f0`). These checks did not launch the applications.
 
