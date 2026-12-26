@@ -45,7 +45,7 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   for line in rows { if line.start <= a.prompt-at { caret = it-index } }
   let column = if failed 0 else unicode/column(rows.[caret].text, a.prompt-at - rows.[caret].start, 1)
   let choice = a.inline-form.choice
-  let desired = if (r.stage is :applied) 2
+  let desired = if (r.stage is :applied or r.stage is :waiting) 2
     else if pending and r.expansion.is-none() 3
     else if failed or pending failure.len().min(4) + 2
     else if choice.is-some() 5 else rows.len().min(6) + 1
@@ -189,6 +189,11 @@ fn pending-actions(a: *app): list[dialog-action] {
 
 fn inline-actions(a: *app): list[dialog-action] {
   let form = a.inline-form
+  if a.assist.stage is :waiting return [
+    .{ key = "Esc", label = "hide", token = "<Esc>", priority = 0 },
+    .{ key = "Ctrl+c", label = "cancel request", token = "<C-c>", priority = 1 },
+    .{ key = "H", label = "history", token = "H", priority = 1 }
+  ]
   if a.assist.stage is :proposal return pending-actions(a)
   if form.detail return [.{ key = "Esc", label = "back", token = "<Esc>", priority = 0 }]
   if a.assist.stage is :failed return [
@@ -248,6 +253,9 @@ fn draw-inline-prompt(a: *app, f: *frame) {
       if it-index >= height - 1 break
       hover/draw-line(f, x, box.y + 1 + it-index, width, line, false)
     }
+  } else if a.assist.stage is :waiting {
+    let status = "${screen/SPINNER.[a.assist.spinner]} Preparing inline result…"
+    let _ = f.label(x, box.y + 1, width, status, :dialog-text, :dialog, false)
   } else if a.assist.stage is :failed or pending {
     let message = if not pending "Inline assist failed"
       else if a.assist.expansion.is-some() {

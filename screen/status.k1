@@ -121,7 +121,8 @@ fn section(
     "formatter" -> b.indicators.formatter,
     "agent_activity" -> {
       let phase = a.chat.stage
-      if not (a.assist.stage is :waiting or phase is :working or phase is :sending or phase is :stopping) return ""
+      let preview = a.assist.stage is :waiting and not a.assist.anchored
+      if not (preview or phase is :working or phase is :sending or phase is :stopping) return ""
       let follow = agent-follow/enabled(a)
       let label = if (phase is :stopping) "agent stopping" else if follow "agent following" else "agent working"
       label

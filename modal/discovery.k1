@@ -122,6 +122,15 @@ ns for app {
       "ToggleMarkdownExtendedMarks" -> self.toggle-markdown("extended-marks"),
       "OpenInlineHistory" or "OpenInlineActivity" -> self.open-history(),
       "OpenLatestInlineCompletion" -> self.last-inline(),
+      "OpenInlineCompletion" -> self.open-inline-completion(value/str(argument, "")),
+      "OpenInlineJob" -> self.open-inline-job(value/str(argument, "")),
+      "ApplyPendingInlineAssist" or "RejectPendingInlineAssist" -> {
+        // A key binding must not act on a hidden or replaced proposal.
+        if self.inline-form.open and self.assist.stage is :proposal {
+          let apply = if self.inline-form.detail "a" else "v"
+          self.pending-inline-key(if (name == "ApplyPendingInlineAssist") apply else "d")
+        }
+      },
       "ReloadLanguages" -> self.reload-languages(),
       "ExploreCommand" -> self.explore-command(value/str(argument, "")),
       "FelixChangedFiles" -> self.begin-picker(:changed, ""),

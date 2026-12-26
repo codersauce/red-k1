@@ -8,7 +8,7 @@ use screen/role
 type history-diff = { before: string, after: string, label: string }
 type history-source = { place: string, label: string, code: string }
 type history-block = either {
-  request(string), plain(string), markdown(string), listing(history-source), diff(history-diff)
+  request(string), plain(string), link(string), markdown(string), listing(history-source), diff(history-diff)
 }
 type history-body = {
   place: string, status: string, unsaved: bool, source: string, blocks: list[history-block]
@@ -39,8 +39,15 @@ fn history-content(a: *app, item: inline-log/row, view: size): history-body {
     }
     let answer = inline-log/response(turn)
     if answer.non-empty() blocks.append(:markdown answer)
+    else if value/prop(turn, "state") == "pending" { blocks.append(:plain "Waiting for an answer…") }
     if inline-log/proposed(turn) {
-      blocks.append(:plain "Proposed edit · not applied")
+      if inline-log/expanded-edit-for(turn) is :some wider {
+        blocks.append(:plain "Wider edit proposed · not applied")
+        blocks.append(:link wider.place)
+        blocks.append(:plain "Original target: lines ${wider.target}")
+        blocks.append(:plain "Reason: ${wider.reason}")
+        before = wider.before
+      } else blocks.append(:plain "Proposed edit · not applied")
       blocks.append(:diff .{ before, after, label = "proposed" })
     }
     if value/field(turn, "error") is :str error blocks.append(:plain "Outcome: $error")
@@ -77,7 +84,7 @@ ns for history-body {
     for block in self.blocks {
       let text = if block is {
         :request prompt -> "You: $prompt",
-        :plain raw -> raw, :markdown answer -> answer,
+        :plain raw -> raw, :link label -> label, :markdown answer -> answer,
         :listing source -> "${source.place}\n${source.label}\n\n${source.code}",
         :diff d -> if d.before == d.after "--- before\n+++ ${d.label}"
           else line-diff/unified(d.before, d.after, "before", d.label)
@@ -144,6 +151,7 @@ ns for history-lines {
       if block is {
         :request prompt -> self.prose("You: $prompt", false),
         :plain raw -> self.prose(raw, false),
+        :link label -> self.prose(label, true),
         :listing source -> {
           self.prose(source.place, true)
           self.prose(source.label, false)

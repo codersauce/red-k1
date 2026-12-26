@@ -44,13 +44,59 @@ ns for app {
     w.skip = old.skip
   }
 
+  // Only the request that owns the card can reopen its provider state.
+  // A click may move the caret. It never rebases the approved edit.
+  fn open-live-inline(*self, id: string): bool {
+    let r = self.assist.&
+    if id.is-empty() or r.history-id != id or not r.anchored return false
+    if not (r.stage is :proposal or r.stage is :waiting or r.stage is :failed) return false
+    require inline-log/turn-in(self.inline-history.current(self), id) is :some turn else { return false }
+    self.inline-browser.close()
+    if inline-log/locate(self, turn) is :some target {
+      if self.find-window(r.window) is :some pane self.select-window(pane)
+      self.switch-to(target.buffer)
+      self.moved(target.start)
+    }
+    self.normal()
+    self.inline-form = .0 | .{ open = true, identity = r.history-id }
+    self.say("")
+    true
+  }
+
   fn last-inline(*self) {
     let id = self.inline-history.completion
     if id.is-empty() {
       self.notice("no background inline completion yet · Space H opens history")
       return
     }
-    self.inline-history.notice = .0
+    self.open-inline-completion(id)
+  }
+
+  fn open-inline-job(*self, group-id: string) {
+    for draft in self.drafts {
+      if draft.id == group-id { self.resume-draft(group-id); return }
+    }
+    for group in inline-log/groups(self.inline-history.snapshot()) {
+      if value/prop(group, "id") != group-id continue
+      if inline-log/turns(group).last() is :some turn {
+        self.open-inline-result(inline-log/request(turn))
+        return
+      }
+    }
+    self.notice("inline item is no longer available")
+  }
+
+  fn open-inline-completion(*self, id: string) {
+    if self.inline-history.completion == id { self.inline-history.notice = .0 }
+    self.open-inline-result(id)
+  }
+
+  fn open-inline-result(*self, id: string) {
+    if self.inline-history.find-turn(id).is-none() {
+      self.notice("inline result is no longer available · Space H opens history")
+      return
+    }
+    if self.open-live-inline(id) return
     if self.inline-history.find-turn(id) is :some turn and inline-log/changed(turn) {
       self.review-change(id, 0)
       return
@@ -185,6 +231,7 @@ ns for app {
       self.review-change(inline-log/request(item.turn), 0)
       return
     }
+    if self.open-live-inline(inline-log/request(item.turn)) return
     if self.assist.history-id == inline-log/request(item.turn) and not self.assist.stage is :idle {
       self.inline-browser.close()
       self.mode = :agent

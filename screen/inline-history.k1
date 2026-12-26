@@ -103,7 +103,7 @@ fn draw-inline-notice(a: *app, f: *frame, y: size, room: size): bool {
   let log = a.inline-history.&
   let notice = log.notice.&
   if (not notice.active) or room < 1 or notice.expired() return false
-  if a.hover.open() or a.comment-view.open or (a.shortcuts.open and not a.assist.stage is :applied) or
+  if a.hover.open() or a.comment-view.open or a.inline-form.detail or (a.shortcuts.open and not a.assist.stage is :applied) or
      a.mode is :picker or a.inline-form.choice.is-some() or a.dialog-worker().is-some() or
      a.inline-browser.confirm return false
   for group in inline-log/groups(log.snapshot()) {

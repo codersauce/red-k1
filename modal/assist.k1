@@ -125,7 +125,7 @@ ns for app {
 
   fn agent-panel(*self) {
     let r = self.assist.&
-    if r.anchored and r.stage is :proposal {
+    if r.anchored and (r.stage is :proposal or r.stage is :waiting) {
       self.normal()
       self.inline-form = .0 | .{ open = true, identity = r.history-id }
       self.say("")
@@ -223,10 +223,12 @@ ns for app {
   }
 
   fn stop-agent(*self) {
+    let popup = self.assist.anchored
+    self.inline-form = .0
     if self.assist.stage is :waiting or self.assist.stage is :proposal { self.inline-history.settled(self, "cancelled") }
     self.assist.stop()
     if (self.mode is :agent) self.normal()
-    self.say("Assistance stopped. No changes applied")
+    self.say(if popup "" else "Assistance stopped. No changes applied")
   }
 
   fn submit-agent(*self, prompt: string) {
@@ -241,22 +243,23 @@ ns for app {
     // change before submission. Recheck the current switch as well.
     let disabled = r.disabled or value/yes(value/field(self.config, "disable_ai"), false)
     if disabled and not self.inline-form.open { self.warn("AI is disabled"); return }
-    let previous = if disabled measure(self, self.focus).cursor-line else 0
+    let previous = if r.anchored measure(self, self.focus).cursor-line else 0
     if self.inline-history.begin-turn(self, prompt) is :err why { self.warn(why); return }
     if disabled {
       r.disabled = true
       r.fail(agent/DISABLED)
-      self.inline-history.received(self, false)
+    } else r.start(value/field(self.config, "agent"), self.root, prompt)
+    if r.stage is :failed { self.inline-history.received(self, false) }
+    if r.anchored and (disabled or r.stage is :waiting) {
+      if r.stage is :waiting { self.inline-history.mark-live(r.history-id) }
       self.inline-form = .0 | .{ open = true, identity = r.history-id }
-      // The first answer uses the same anchor as the question. Later
-      // views include the status rows above the source.
+      // Keep the question's original position until the popup is
+      // reopened or resized. The new activity card occupies extra rows.
       let shift = measure(self, self.focus).cursor-line - previous
       let area = self.view().area
       if shift > 0 { self.inline-form.reveal = :some .{ width = area.width, height = area.height, shift } }
       return
     }
-    r.start(value/field(self.config, "agent"), self.root, prompt)
-    if r.stage is :failed { self.inline-history.received(self, false) }
     self.inline-form = .0
     self.mode = :agent
     self.agent-panel()
@@ -265,7 +268,8 @@ ns for app {
   fn agent-key(*self, key: string) {
     let r = self.assist.&
     if key == "<C-c>" { self.stop-agent(); return }
-    if key == "<Esc>" {
+    if key == "<Esc>" or (key == "q" and not r.stage is :compose) {
+      if r.stage is :waiting { r.hidden = true }
       if r.stage is :compose { r.destroy() }
       self.normal()
       return
@@ -288,18 +292,26 @@ ns for app {
       }
       else self.apply-proposal(key == "s")
     } else if key == "j" or key == "k" or key == "<Up>" or key == "<Down>" self.info-key(key)
-    else if key == "q" self.normal()
   }
 
   fn poll-agent(*self): bool {
-    if not self.assist.poll() return false
+    let r = self.assist.&
+    if not r.poll() {
+      if r.anchored and r.stage is :waiting {
+        let next = std/time/elapsed-ms(r.started).i() / 120 % screen/SPINNER.len()
+        if r.spinner != next { r.spinner = next; return true }
+      }
+      return false
+    }
     self.finish-agent-reply()
     true
   }
 
   fn finish-agent-reply(*self) {
     let r = self.assist.&
-    let foreground = self.mode is :agent
+    let shown = r.anchored and self.inline-form.open and self.inline-form.identity == r.history-id
+    let foreground = self.mode is :agent or shown
+    if shown { self.inline-form = .0 }
     if r.expansion.is-some() and r.stage is :proposal {
       let valid = if self.lookup(r.id) is :some b r.wider-target(b).is-some() else false
       if not valid r.fail("Wider edit must contain and extend the current target with matching source")
@@ -307,12 +319,14 @@ ns for app {
     self.inline-history.received(self, not foreground)
     // Hiding a request leaves its result for review. A new generation,
     // even with identical text after a reload, invalidates the snapshot.
-    if foreground and r.stage is :proposal and r.expansion.is-none() and
+    if foreground and (not r.hidden) and r.stage is :proposal and r.expansion.is-none() and
        value/yes(value/nested(self.config, "agent", "auto_apply_inline_edits"), true) and
        (not value/yes(value/field(self.config, "disable_ai"), false)) and self.ready-to-apply() {
       self.commit-proposal(:automatic)
-    } else if foreground self.agent-panel()
-    else self.say("Agent result ready. Use :AgentResult to review")
+    } else if foreground {
+      self.mode = :agent
+      self.agent-panel()
+    } else if not r.anchored self.say("Agent result ready. Use :AgentResult to review")
   }
 }
 

@@ -1,0 +1,81 @@
+#if k1/test ns test-inline-jobs {
+  fn working(): *editor/app {
+    let a = editor/new()
+    a.surface-size(100, 26)
+    a.config = config/BUILTIN
+    let _ = a.install("demo.txt", "first\nsecond\n", :none)
+    a.prepare-agent(true, "")
+    let _ = a.inline-history.begin-turn(a, "rewrite").!
+    let r = a.assist.&
+    r.stage = :waiting
+    r.started = std/time/read-cpu-counter()
+    a.inline-history.mark-live(r.history-id)
+    a.inline-form = .0 | .{ open = true, identity = r.history-id }
+    a
+  }
+
+  fn answer(a: *editor/app) {
+    a.assist.complete(std/json/to-value(.{ message = "", replacement = "revised\n" }))
+    a.finish-agent-reply()
+  }
+
+  fn(test-runtime) a-parked-request-requires-review-in-either-delivery-order() {
+    for early in [true, false]: span[bool] {
+      let a = working()
+      defer editor/destroy(a)
+      let r = a.assist.&
+      let history = a.inline-history.&
+      let request = r.history-id.copied()
+      let group = r.discussion.copied()
+      a.key("<Esc>")
+      assert((not a.inline-form.open) and history.live-cards.len == 1)
+      if not early answer(a)
+      assert(a.editor-action("ApplyPendingInlineAssist", :null))
+      assert(a.editor-action("RejectPendingInlineAssist", :null))
+      assert((not a.inline-form.open) and a.text().matches("first\nsecond\n"))
+      assert(a.editor-action("OpenInlineCompletion", :str "retired"))
+      assert(not a.inline-form.open)
+      if early {
+        assert(a.editor-action("OpenInlineJob", :str group))
+        assert(a.inline-form.open and r.stage is :waiting)
+        answer(a)
+      } else {
+        assert(history.notice.active)
+        assert(a.editor-action("OpenInlineCompletion", :str request))
+        assert(not history.notice.active)
+      }
+      assert(a.inline-form.open and r.stage is :proposal)
+      assert-equals(a.inline-form.identity, request)
+      assert-equals(history.live-cards.len, 1)
+      assert(a.editor-action("ApplyPendingInlineAssist", :null))
+      assert(a.inline-form.detail and a.text().matches("first\nsecond\n"))
+      a.key("a")
+      assert(a.text().matches("revised\nsecond\n") and a.active().data.dirty)
+      assert(history.live-cards.is-empty())
+      a.key("u")
+      assert(a.text().matches("first\nsecond\n") and not a.active().data.dirty)
+    }
+  }
+
+  fn(test-runtime) a-card-may-move-with-source-without-authorizing-a-new-revision() {
+    let a = working()
+    defer editor/destroy(a)
+    a.key("<Esc>")
+    let id = a.assist.history-id
+    a.begin(:plugin)
+    assert(a.edit(0, 0, "added\n"))
+    assert(a.commit())
+    answer(a)
+    assert(a.open-live-inline(id))
+    assert-equals(a.text().row(a.view().cursor), 1)
+    assert(not a.ready-to-apply())
+    a.key("v")
+    a.key("a")
+    assert(a.text().matches("added\nfirst\nsecond\n"))
+    a.key("d")
+    assert(a.inline-history.live-cards.is-empty())
+    assert(not a.inline-form.open)
+    a.key("u")
+    assert(a.text().matches("first\nsecond\n"))
+  }
+}

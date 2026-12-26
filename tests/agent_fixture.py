@@ -84,6 +84,13 @@ def main():
         elif name == "turn/start":
             assert p["environments"] == [] and p["sandboxPolicy"]["type"] == "readOnly"
             prompt = p["input"][0]["text"]
+            if Path("hold-inline").exists():
+                signal_provider("provider.pending")
+                deadline = time.monotonic() + 20
+                while not Path("release").exists():
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("test did not release the inline response")
+                    time.sleep(.015)
             if prompt.startswith("Instruction:\n"):
                 # The interactive Codex backend submits the proposal as a
                 # tool call. Keep this separate from the JSON-only adapter.

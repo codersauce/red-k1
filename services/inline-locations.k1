@@ -137,6 +137,14 @@ ns for store {
     }
   }
 
+  fn mark-live(*self, id: string) {
+    if id.is-empty() return
+    for card in self.live-cards { if card.id == id return }
+    let held = map/new[string, bool]()
+    held.insert(id, true)
+    self.attach-cards(held.&)
+  }
+
   // Reacquire each live request after a history rewrite. A cancelled
   // retry, a forgotten group or a later turn replaces its prior card.
   fn attach-cards(*self, held: *map[string, bool]) {
@@ -151,6 +159,7 @@ ns for store {
       if not held.contains(id) continue
       let wider = value/field(turn, "expanded_location") is :object _
       let label = if value/prop(turn, "state") is {
+        "pending" -> "Working",
         "ready" -> if wider "◈ Review wider edit" else "● Ready",
         "failed" -> "! Stopped",
         _ -> { continue }

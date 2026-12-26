@@ -33,7 +33,8 @@ fn inline-activity(a: *app, b: *item, w: *window): span[activity] {
     let prompt = inline-log/first-line(card.prompt)
     let short = prompt.take(unicode/at-column(prompt, 64, 1))
     let current = it-index + 1 == history.live-cards.len
-    result.append(.{ id = card.id, first, last, current, label = "${card.label} · $short · Space H" })
+    let label = if (card.label == "Working") "${screen/SPINNER.[a.assist.spinner]} Working" else card.label
+    result.append(.{ id = card.id, first, last, current, label = "$label · $short · Space H" })
   }
   for draft in a.drafts {
     let mark = draft.at

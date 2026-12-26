@@ -137,9 +137,7 @@ ns for store {
     }
     if not self.patch(a, r.history-id, values) return
     if (failed and r.disabled) or (r.anchored and r.stage is :proposal) {
-      let cards = std/map/new[string, bool]()
-      cards.insert(r.history-id, true)
-      self.attach-cards(cards.&)
+      self.mark-live(r.history-id)
     }
     if background self.notify(r.history-id)
   }
@@ -236,6 +234,23 @@ fn for-agent(data: json, id: string, expected: string, root: string): ?string {
   :none
 }
 
+// The cursor target and the proposed replacement may cover different
+// lines. Display both, and compare the proposed text to its own source.
+type expanded-edit = { place: string, target: string, before: string, reason: string }
+
+fn expanded-edit-for(turn: json): ?expanded-edit {
+  let scope = value/nested(turn, "result", "expanded_scope")
+  if not scope is :object _ return :none
+  let lo = value/number(value/field(scope, "start_line"), 0)
+  let hi = value/number(value/field(scope, "end_line"), 0)
+  let path = value/str(value/nested(turn, "location", "file"), "")
+  let original = std/json/to-value(.{ range = value/field(turn, "original_range") })
+  :some .{
+    place = "$path:$lo–$hi", target = range-label(original),
+    before = value/prop(scope, "before"), reason = value/prop(scope, "reason")
+  }
+}
+
 fn discussion-answer(turn: json, transfer: bool): string {
   let answer = response(turn)
   let before = value/prop(turn, "before")
@@ -245,15 +260,9 @@ fn discussion-answer(turn: json, transfer: bool): string {
     return value/str(value/field(turn, "error"), "No changes or comments needed.")
   }
   let heading = "Proposed edit · not applied"
-  if transfer and value/nested(turn, "result", "expanded_scope") is :object fields {
-    let scope: json = :object fields
-    let lo = value/number(value/field(scope, "start_line"), 0)
-    let hi = value/number(value/field(scope, "end_line"), 0)
-    let reason = value/prop(scope, "reason")
-    let path = value/str(value/nested(turn, "location", "file"), "")
-    before = value/prop(scope, "before")
-    let location = std/json/to-value(.{ range = value/field(turn, "original_range") })
-    heading = "Wider edit proposed · not applied\n\n$path:$lo–$hi\n\nOriginal target: lines ${range-label(location)}\n\nReason: $reason"
+  if transfer and expanded-edit-for(turn) is :some wider {
+    before = wider.before
+    heading = "Wider edit proposed · not applied\n\n${wider.place}\n\nOriginal target: lines ${wider.target}\n\nReason: ${wider.reason}"
   }
   let diff = line-diff/unified(before, reviewed(turn), "before", "proposed")
   if transfer and answer.trim-ascii-space().is-empty() return "$heading\n\n$diff"

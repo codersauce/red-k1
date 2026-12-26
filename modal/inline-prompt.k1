@@ -101,6 +101,16 @@ ns for app {
   }
 
   fn inline-prompt-key(*self, s: stroke) {
+    if self.assist.stage is :waiting {
+      if s.paste return
+      if s.value == "<C-c>" { self.stop-agent(); return }
+      if s.value == "<Esc>" or s.value == "H" {
+        self.assist.hidden = true
+        self.inline-form = .0
+        if s.value == "H" self.open-history() else self.normal()
+      }
+      return
+    }
     if self.assist.stage is :failed {
       if not s.paste self.failed-inline-key(s.value)
       return
@@ -182,7 +192,7 @@ ns for app {
     }
     let y = m.y - l.top
     let x = m.x - l.box.x - 1
-    if self.assist.stage is :applied or self.assist.stage is :failed or self.assist.stage is :proposal {
+    if not self.assist.stage is :compose {
       if not contains(l.box, m.x, m.y) self.inline-prompt-key(.{ value = "<Esc>", paste = false })
       return
     }

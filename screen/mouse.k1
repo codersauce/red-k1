@@ -201,7 +201,9 @@ ns for app {
           if self.shown-comment(card.id) is :some entry {
             self.focus-comment(entry)
             self.comment-at-cursor(false)
-          } else self.resume-draft(card.id)
+          } else if self.inline-history.find-turn(card.id).is-some() {
+            self.open-inline-result(card.id)
+          } else self.open-inline-job(card.id)
         }
         return
       }
