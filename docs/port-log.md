@@ -46,6 +46,7 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `bef9055c` | 6,308 | 3,433 | 2,871 | 4 |
 | `53583ed6` | 6,308 | 3,316 | 2,988 | 4 |
 | `d6f096c1` | 6,308 | 3,235 | 3,069 | 4 |
 | `7a8e72e3` | 6,308 | 3,112 | 3,192 | 4 |
@@ -65,13 +66,13 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `53583ed6`, 81 new individual partial records brought the total to 2,606. They cover 76 Rust tests and five editor actions. Two existing references now point to the shared part of the [cursor preparation function](../tests/parity/prepare_cursor_reference.py) signature. Both retain the results at `fa3ef7f0`. The other 2,523 earlier records stayed unchanged. All 3,569 distinct test references resolved in 604 file revisions across 117 commits. Five scope tests passed.
+At `bef9055c`, 117 new partial records brought the total to 2,723. They cover 14 editor actions and 103 Rust tests. All 2,606 earlier records stayed unchanged. The 3,757 distinct test references resolved in 646 file revisions across 122 commits.
 
-**Coverage by area at `53583ed6`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,775 of 1,807 entries outside the Rust tests and 1,541 of 4,501 Rust tests. The 2,988 unverified entries consist of 2,960 Rust tests, 27 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
+**Coverage by area at `bef9055c`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,789 of 1,807 entries outside the Rust tests and 1,644 of 4,501 Rust tests. The 2,871 unverified entries consist of 2,857 Rust tests, 13 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 420 | 27 | 0 | 447 |
+| Editor actions | 434 | 13 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
@@ -82,7 +83,9 @@ At `53583ed6`, 81 new individual partial records brought the total to 2,606. The
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 1,541 | 2,960 | 0 | 4,501 |
+| Rust tests | 1,644 | 2,857 | 0 | 4,501 |
+
+At `53583ed6`, 81 new individual partial records brought the total to 2,606. They covered 76 Rust tests and five editor actions. Two existing references were updated to point to the shared part of the [cursor preparation function](../tests/parity/prepare_cursor_reference.py) signature. Both retain the results at `fa3ef7f0`. The other 2,523 earlier records stayed unchanged. All 3,569 distinct test references resolved in 604 file revisions across 117 commits. Five scope tests passed. Partial checks covered 1,775 of 1,807 entries outside the Rust tests and 1,541 of 4,501 Rust tests.
 
 At `d6f096c1`, 123 new partial records brought the total to 2,525. They covered 21 editor actions and 102 Rust tests. All 2,402 earlier records stayed unchanged. The 3,478 distinct test references resolved in 578 file revisions across 112 commits. Five scope tests and `make check` passed. Both area reports matched their inventory totals and the historical catalogs reconciled. Partial checks covered 1,770 of 1,807 entries outside the Rust tests and 1,465 of 4,501 Rust tests.
 
@@ -216,6 +219,8 @@ The frozen Mac `bc8e6b70` terminal (`5777a43ca8b5`) passed 20 of 20 groups again
 The [filter checks](../tests/parity/file_picker_filters.py) matched 20 screens across 14 launches and four filter files. Six result sets and selections were verified separately. Four differed in row order. All 12 [selection trials](../tests/parity/file_picker_race.py) matched the final selection, screen and history. Two trials needed a second Enter in Rust only.
 
 The initial [Find Files run](../tests/parity/find_files.py) passed 13 of 14 groups. The passing groups matched 399 screens and 63 preference checks. For `main:2`, the Rust terminal still showed “Searching…” at the wait on line 182. Three unchanged repeats of that five-case group each matched 20 screens and five preference checks.
+
+The unchanged `bc8e6b70` archive then passed the full Find Files rerun against `7f2a213e0d81`. All 14 groups matched 419 styled screens and 68 preference checks. The cause of the initial timeout remains open.
 
 **Large directories.** With 100,001 incoming entries, the [refresh comparison](../tests/parity/file_picker_refresh.py) matched four settled screens and filtering while the refresh was in progress. The [large picker](../tests/parity/file_picker_large.py) checked six grids with 50,001 entries plus two files. After that first run, eight more pairs alternated execution order, reusing the directory tree with fresh home directories. All 48 screens matched.
 
