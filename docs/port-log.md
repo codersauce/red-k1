@@ -208,6 +208,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Reopening a running or ready Inline Assist request
+
+At `2e49fa69` (tree `4068dd569952`), an activity card shows whether a request is working or ready. Click the card or the file location in its completion notice to reopen it. Other routes include Space then `N`, `:InlineLast` and the history list.
+
+Once hidden, a request [still requires review](compatibility.md#decisions-that-matter-when-switching), even if reopened before the response arrives. The [scope decision](port-plan.md#milestone-2--full-parity-with-rust-red) keeps the edit decision independent of reply timing. The original source must still match. The [K1 tests](../tests/inline-jobs.k1) cover request and group IDs, a changed revision and undo.
+
+In an early Mac development trial, clicking a ready card left the next `d` in the Vim input path. The wider-edit history summary used only the first line. The revised checks cover wrapping, shortcuts while hidden and the wider summary. The driver checks the spinner separately from its animation phase.
+
+The [offline comparison](../tests/parity/inline_jobs.py) passed five of five groups against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run matched 130 styled screens and 20 saves per editor across 20 histories with one request per history. Four separate timing trials per reference controlled when the local fixture replied. Two writes per editor matched directly and two passed independent checks.
+
+K1 passed `make check`, 1,289 sanitizer tests and 29 process tests. The 26 groups against the complete pinned terminal also repeated the pending, applied, disabled and [draft transfer](#opening-an-inline-assist-discussion-as-an-agent-draft) checks from `ece59556`. No trial used a live provider.
+
 ### Searching files and refreshing a large picker
 
 The frozen Mac `bc8e6b70` terminal (`5777a43ca8b5`) passed 20 of 20 groups against complete Rust `80d78e10` (`7f2a213e0d81`).
