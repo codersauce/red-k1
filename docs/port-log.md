@@ -208,6 +208,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Extending a selected completion with Copilot
+
+At `849ef7af` (tree `a8a7376919c5`), [coordinated completion](compatibility.md#coordinated-completion) is opt-in. The default remains `popup_first`. With Copilot enabled, K1 checks the active file and current selection before sending the selected text and its UTF-16 replacement range. It accepts words from the active file and simple edits from that file’s language server that preserve the typed prefix and end at the caret.
+
+Words from other buffers stay in the local menu. K1 excludes snippets, commands, additional edits, unresolved imports, control characters and multiple cursors. Changing the selection cancels the previous request. With `va` typed, `value` selected and `value_tail` offered, accepting the word leaves `_tail` available. Ctrl-L accepts the whole preview in one undo step.
+
+The first Mac development comparison passed five of six word groups. Refresh had lost the preview. Correcting the redraw brought the result to six of six. Four Helix comparisons stopped waiting for Normal mode. The paired driver now waits for the preview to disappear and sends a second Escape to both editors. The first undo after accepting the whole Helix suggestion initially restored `value`. After correcting the expected text and grouping the edit, one undo restored `va`.
+
+A separate [K1 process test](../tests/copilot_test.py) used one Escape, then `x`, saved `va` and verified that undo restored `v`. Eight cancellation trials passed after the driver waited for the recorder’s display notification as well as the preview. The run covered 26 Copilot and command process tests and 1,296 sanitizer tests, including 32 selection changes. All providers were disposable local recorders.
+
+The final development run passed 18 of 18 groups against complete Rust `80d78e10` (`7f2a213e0d81`). Published Red 0.17.0 separately passed the seven groups for selections and server edits. Each comparison covered the following checks.
+
+- [Menu selections](../tests/parity/copilot_selection.py) covered 16 histories, 152 directly matching screens and five independent checks of the visible Helix suffix. Each editor sent 41 requests and made 52 writes.
+- [Server suggestions](../tests/parity/copilot_server.py) covered nine cases, 16 directly matching screens, one independent check for an unresolved import and eight writes per editor.
+- Strict samples for `helix-accept` and `resolve` retained first-row differences.
+
+The complete pinned run also covered 16 default menu histories with 62 screens, six command histories with 42 screens, 12 previews with 36 screens and 25 saves per editor, account checks and protocol version 5 sessions.
+
 ### Retrying a language lookup while its caller still needs the answer
 
 At `7672636e` (tree `853937655c17`), [K1 retries nine read operations](../services/lsp-retry.k1) when the server returns both `-32801` and `Content modified`, ignoring ASCII case. They cover hover, signature help, completion, definitions, declarations, implementations, references, document symbols and type definitions. The original packet, request ID and 20-second deadline stay in force. Pauses start at 100 ms, double through 200, 400 and 800 ms, then stay at one second.
@@ -235,7 +253,7 @@ The clean Apple Silicon archive at `7672636e` (terminal SHA-256 prefix `65a3cc1c
 
 The frozen terminal repeated all 18 histories against the isolated #623 build. The comparison matched 35 styled screens, 37 paired requests and two callbacks per editor. Rust again sent two additional requests after dismissal. Separately, all 57 groups in the same selection against `7f2a213e0d81` passed with the counts above, except that one ping went to a different eligible recipient in this run.
 
-The [port plan](port-plan.md) at `43386f37` separately records the approved Flare permissions and opt-in completion sharing decisions. Implementation and verification of those decisions remain separate work.
+The [port plan](port-plan.md) at `43386f37` separately recorded the approved Flare permissions and opt-in completion sharing decisions. The [coordinated completion checks](#extending-a-selected-completion-with-copilot) cover the latter decision.
 
 ### Checking workspace exclusions in the Debian guest
 
