@@ -208,11 +208,25 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Upstream source and dependency checks on December 26
+
+At 00:55:00–00:55:35 UTC, Rust Red’s main branch advanced three commits from `5c2cefd6` to `f55a71a0`. The diff covered 16 files with 1,443 additions and 312 deletions. The Cargo files stayed unchanged.
+
+- [PR #630](https://github.com/codersauce/red/pull/630) updated Blood mode effects for deletions, errors and saves.
+- [PR #631](https://github.com/codersauce/red/pull/631) rejects the whole terminal input line when it contains a forbidden command.
+- [PR #632](https://github.com/codersauce/red/pull/632) updated Flare’s tmux pane title and its message when Codex is missing.
+
+This was a source review. The configured registry still lacked the versions required by `cargo tree --locked` at four revisions. It lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at both `5c2cefd6` and `f55a71a0`. Of the 11 tracked reports, ten were closed and #551 remained open. The editor comparison target stayed at `80d78e10`.
+
 ### Isolating the Rust changes for interrupted language server requests
 
 The Mac comparison started from the [isolated #612 client tree](#upstream-source-and-dependency-check) `cdd0a717cba5b76c5ed8005227b57a5209af1df3` and applied all seven source changes in [PR #623](https://github.com/codersauce/red/commit/881ac1915ccca24c3d02033f17e9506962513d3b). One unchanged context line needed adjustment where the stderr watcher was absent. The 526 added lines and 51 removed lines matched the original diff in order. The resulting tree was `b225975a174bc5180afd9dba7a392f72f57df3ab`.
 
 The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 141 seconds and warned that `end` was unused. The Red 0.17.0 terminal had SHA-256 `2e9d2abe20d6941defd814db45e2e41f66168b64309e9b1975b3755446bc636d`. A rebuild produced identical bytes. This was an isolated Rust build. The editor comparison target stayed at `80d78e10`.
+
+The library test build used `cargo +1.99.1 test --locked --offline --release -j4 -p red --lib --no-run --message-format=json` and took 162 seconds. The test executable had SHA-256 `201f3b14c4bedfa87f2c3641eb94bfea5c7985a6fb781c95217f0d8ac200fa27`. All eight new Rust tests passed with 3,514 filtered out. The terminal executable stayed byte-identical.
+
+In an early Mac probe, a local server using standard input and output rejected the first two hover requests with `-32801` (Content Modified). The isolated terminal (`2e9d2abe20d6`) sent the same ID and parameters at 0, 105 and 314 ms and displayed the hover card. The original full Rust terminal (`7f2a213e0d81`) and the K1 development build at `e7dbf71f` each sent one request and displayed no card. These timings describe that probe alone.
 
 ### Inspecting glibc requirements in two Linux terminal packages
 
