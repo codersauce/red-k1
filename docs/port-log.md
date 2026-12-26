@@ -205,6 +205,31 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Searching files and refreshing a large picker
+
+The frozen Mac `bc8e6b70` terminal (`5777a43ca8b5`) passed 20 of 20 groups against complete Rust `80d78e10` (`7f2a213e0d81`).
+
+- Seven [workspace path groups](../tests/parity/workspace_paths.py) matched 44 API responses and styled screens.
+- Six [content search groups](../tests/parity/content_requests.py) matched 28 screens, 34 replies and 28 first-match events.
+- Seven [NeoTree file groups](../tests/parity/neotree_files.py) checked 159 styled screens and file snapshots across 33 workspaces.
+
+The [filter checks](../tests/parity/file_picker_filters.py) matched 20 screens across 14 launches and four filter files. Six result sets and selections were verified separately. Four differed in row order. All 12 [selection trials](../tests/parity/file_picker_race.py) matched the final selection, screen and history. Two trials needed a second Enter in Rust only.
+
+The initial [Find Files run](../tests/parity/find_files.py) passed 13 of 14 groups. The passing groups matched 399 screens and 63 preference checks. For `main:2`, the Rust terminal still showed “Searching…” at the wait on line 182. Three unchanged repeats of that five-case group each matched 20 screens and five preference checks.
+
+**Large directories.** With 100,001 incoming entries, the [refresh comparison](../tests/parity/file_picker_refresh.py) matched four settled screens and filtering while the refresh was in progress. The [large picker](../tests/parity/file_picker_large.py) checked six grids with 50,001 entries plus two files. After that first run, eight more pairs alternated execution order, reusing the directory tree with fresh home directories. All 48 screens matched.
+
+The timings start when the driver sends input and end when it has a settled grid, including style encoding. The paired change is the median of the K1 time minus the Rust time within each pair.
+
+| Action | Rust median (ms) | K1 median (ms) | Paired change (ms) |
+| --- | ---: | ---: | ---: |
+| Open | 207.75 | 219.15 | +12.90 |
+| Narrow to `zz-last:3` | 104.75 | 6.00 | −98.85 |
+| Reopen | 104.65 | 6.25 | −98.15 |
+| Refresh after adding `fresh-file.txt` | 207.60 | 173.60 | −34.25 |
+
+The one-minute load average went from 10.62 to 9.45 while a guest and other tests ran. These observations cover a reused directory tree. They do not measure cold filesystem access or individual keystrokes.
+
 ### Rechecking Agent tools and plugin requests on the frozen Mac terminal
 
 The unchanged Apple Silicon terminal at `bcb9dd0d` (`bb70081988de`) ran additional offline fixtures against complete Rust `80d78e10` (`7f2a213e0d81`). The [earlier workspace checks](#rechecking-the-approved-directory-during-an-agent-session) remain separate.
