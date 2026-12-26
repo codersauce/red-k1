@@ -1240,6 +1240,28 @@ Run `python3 tests/parity/agent_tools.py .cache/editor-update/target/release/red
 
 Use the [schema extractor](../../tools/agent_tools.py) with `--check` to verify the bundled catalog and the provider instructions for both conversation modes and Git drafts against the pinned checkout. It runs a local fixture with a disposable home. Only tools with a registered K1 handler appear in a conversation.
 
+## Compare Flare with a local provider
+
+Use a separate local clone containing `f55a71a0`. The
+[Flare comparison script](prepare_flare_reference.py) keeps the guide,
+its UI and editor integration byte-identical to that revision. It builds
+a **text-only comparison** for use outside tmux. It disables terminal
+graphics detection and fails on an attempt to draw a Mermaid diagram.
+It uses the packages locked at `80d78e10`, including Vimlet 0.2.1. The
+manifest enables the termios API in nix and names shlex and libm as direct
+dependencies. Their versions and checksums stay unchanged.
+
+```fish
+python3 tests/parity/prepare_flare_reference.py /path/to/red .cache/flare-ref
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/flare-ref/Cargo.toml
+```
+
+Check the tree ID `bd98d1b5eaf9c8395e8f1b21072d5ac7605effe1`. Do not
+distribute the binary, use it to check unrelated features or substitute
+it for the complete pinned host. Keep all provider calls inside temporary
+profiles with local test programs. The upstream tests that require
+embedded terminal windows are outside this build.
+
 ## Exercise the offline Copilot server
 
 Run `python3 tests/parity/copilot.py .cache/reference/target/release/red`. The [local fixture](../copilot_fixture.py) is the only provider in both sessions. The script compares saved settings, cancelled sign-in, device authorization and sign-out. It checks the actual source bytes, UTF-16 position, telemetry settings, displayed completion and acceptance message. The [local tests](../copilot_test.py) exercise malformed suggestions, blocked files, remapped keys and late responses. Live service behavior requires a separate authorized check.
