@@ -487,6 +487,16 @@ python3 tests/parity/lsp_output.py .cache/lsp-ref/target/release/red incremental
 python3 tests/parity/lsp_processes.py .cache/lsp-ref/target/release/red --updated --strict
 ```
 
+To include the [#623 retries](https://github.com/codersauce/red/pull/623), start from a clone containing `881ac191`. The script first verifies the client-only tree above. It then applies all seven source changes, adjusting one unchanged context line next to the omitted stderr watcher. The expected tree is `b225975a174bc5180afd9dba7a392f72f57df3ab`. Keep the pinned editor for the other comparisons.
+
+```fish
+python3 tests/parity/prepare_lsp_reference.py /path/to/red .cache/lsp-retry --retry
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/lsp-retry/Cargo.toml
+python3 tests/parity/lsp_retry.py .cache/lsp-retry/target/release/red
+```
+
+The [local server](../lsp_retry_fixture.py) interrupts the same read up to five times. Check the original ID and parameters, the pause between attempts, the document and the final display. Two overlapping plugin calls must return to their own callbacks. The dismissal case checks each editor’s request count separately after Escape at column one. Pass `--strict` to require identical counts too. No external server or project is needed.
+
 [The process check](lsp_processes.py) compares the process group and session of each local server and its helper. The helper answers a probe after a normal exit. It must disappear with the server if shutdown or initialization stalls. The fixture uses file locks to observe exit and a stop file to release surviving helpers.
 
 A paused reader can resume with a newer full snapshot. The exact number of intermediate full versions depends on when the pipe fills. The driver reports different sequences and checks the old client's behavior separately when it announces a failure but keeps writing. `--strict` also requires identical intermediate versions and process outcomes. Both client builds must preserve the document bytes, including the first undo and the final restoration.

@@ -50,6 +50,7 @@ type call = {
   server: u64,
   started: u64,
   wire: size,
+  question: lsp/question,
   callback: size,
   picker: size,
   document: size,
@@ -77,10 +78,11 @@ ns for call {
     if self.operation is :hints _ { self.started = std/time/read-cpu-counter() }
     let doc = .{ uri = b.language.uri }
     self.wire = if self.operation is {
-      :document -> s.request("textDocument/documentSymbol", std/json/to-string(.{ textDocument = doc })),
+      :document -> self.question.ask(s, self.memory.&, "textDocument/documentSymbol",
+        std/json/to-string(.{ textDocument = doc })),
       :workspace query -> s.request("workspace/symbol", std/json/to-string(.{ query })),
       :hints range -> s.request("textDocument/inlayHint", std/json/to-string(.{ textDocument = doc, range })),
-      :references origin -> s.request("textDocument/references",
+      :references origin -> self.question.ask(s, self.memory.&, "textDocument/references",
         lsp/reference-params(b.language.uri, origin.position, origin.include-declaration))
     }
     :ok
@@ -153,6 +155,7 @@ fn start(a: *app, w: *worker, id: size, arg: json, method: string): json {
     server     = s.started,
     started    = std/time/read-cpu-counter(),
     wire       = 0,
+    question   = .0,
     callback   = id,
     picker     = if w.scope is :symbol-picker sequence sequence else 0,
     document   = b.data.id,
@@ -194,7 +197,7 @@ fn cancel-picker(a: *app, w: *worker) {
     if call.picker == 0 or call.picker != w.symbol-sequence continue
     w.language-calls.remove(i)
     defer call.memory.release()
-    if call.wire != 0 and a.lookup(call.document) is :some b and
+    if call.wire != 0 and call.question.waiting.is-none() and a.lookup(call.document) is :some b and
        b.language.source(call.server) is :some att and att.server is :some s and not s.failed {
       s.notify("\$/cancelRequest", std/json/to-string(.{ id = call.wire }))
     }
@@ -210,6 +213,7 @@ fn reply(a: *app, server: *lsp/server, id: size, msg: json): bool {
   for w in a.workers {
     for pending in w.language-calls {
       if pending.wire != id or pending.server != server.started continue
+      if w.language-calls.[it-index].question.interrupted(msg) return true
       // Rust handles a completed plugin request as a new action. A save
       // notice is visible until that action, even without another key.
       if a.message-style is :success and a.view().buffer-id == pending.document { a.say("") }
@@ -249,6 +253,7 @@ fn poll(a: *app, w: *worker) {
       finish(a, w, i, failure(reason))
       continue
     }
+    pending.question.poll(s)
     i = i + 1
   }
 }

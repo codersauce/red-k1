@@ -278,6 +278,7 @@ ns for app {
       :rename -> "Rename",
       :code-actions -> "Code actions",
       :definition -> "Go to definition",
+      :hover -> "Hover",
       :implementation -> "Go to implementation",
       :declaration -> "textDocument/declaration",
       :type-definition -> "Go to type definition",
@@ -340,8 +341,9 @@ ns for app {
     if self.signature-reply(s, id, msg) return
     if agent-tools/language-reply(self, s, id, msg) return
     if id == 0 or id != s.pending.id return
+    if s.question.interrupted(msg) return
     let request = s.pending
-    s.pending = .0
+    s.clear-request()
     defer s.jumps.clear()
     if request.ticket != 0 and request.ticket != self.vim.waiting.ticket return
     defer {
@@ -441,6 +443,18 @@ ns for app {
     update
   }
 
+  fn wants-language-answer(*self, s: *lsp/server): bool {
+    let request = s.pending
+    if request.ticket != 0 and request.ticket != self.vim.waiting.ticket return false
+    if self.active().language.source(s.started).is-none() return false
+    if request.action is :completion {
+      let menu = self.completion.&
+      return menu.request == request.id and menu.server == s.started and menu.current(self)
+    }
+    if request.selection is :some owner return owner.current(self)
+    request.origin.current(self) and self.file-selection-active()
+  }
+
   fn poll-languages(*self): bool {
     let count = self.servers.len
     if count == 0 return false
@@ -473,6 +487,15 @@ ns for app {
         s.cancel()
         self.say("Language server request timed out")
         update = true
+      } else if s.question.waiting.is-some() {
+        if self.wants-language-answer(s) s.question.poll(s) else {
+          if self.completion.server == s.started and self.completion.request == s.pending.id {
+            self.completion.request = 0
+          }
+          self.cancel-playback(s.pending.ticket)
+          s.cancel()
+          update = true
+        }
       }
       if s.failed or s.child.failed or s.child.ended {
         self.cancel-playback(s.pending.ticket)
@@ -648,7 +671,7 @@ ns for app {
         }
       }
     }
-    let id = s.request("textDocument/$method", params)
+    let id = s.question.ask(s, s.request-memory.&, "textDocument/$method", params)
     s.pending = .{
       id,
       ticket     = if action is :definition and not self.hx.enabled self.jump-ticket() else 0,

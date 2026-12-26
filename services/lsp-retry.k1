@@ -1,0 +1,43 @@
+// Keep the original JSON and ID with the caller that still wants the
+// answer. Its normal invalidation and timeout checks run before poll.
+ns lsp
+use std/json/json
+
+type question = { packet: string, waiting: ?u64, delay: u64 }
+
+fn repeatable(method: string): bool {
+  if method is {
+    "textDocument/completion" or "textDocument/declaration" or "textDocument/definition" or
+    "textDocument/documentSymbol" or "textDocument/hover" or "textDocument/implementation" or
+    "textDocument/references" or "textDocument/signatureHelp" or "textDocument/typeDefinition" -> true,
+    _ -> false
+  }
+}
+
+ns for question {
+  fn ask(*self, s: *server, storage: *lifetime/region, method: string, params: string): size {
+    self.* = .0
+    let packet = s.request-packet(method, params)
+    s.send(packet)
+    if (not s.failed) and repeatable(method) { self.packet = packet.copied-in(storage.space()) }
+    s.serial
+  }
+
+  fn interrupted(*self, msg: json): bool {
+    if self.packet.is-empty() return false
+    // One attempt can end only once, even if a server duplicates a reply.
+    if self.waiting.is-some() return true
+    let error = value/field(msg, "error")
+    require value/field(error, "code") is :int code and code == -32801 and
+      value/prop(error, "message").equals-ignore-ascii-case("content modified") else { return false }
+    self.waiting = :some std/time/read-cpu-counter()
+    self.delay = if self.delay == 0 100 else (self.delay * 2).min(1000)
+    true
+  }
+
+  fn poll(*self, s: *server) {
+    require self.waiting is :some since and std/time/elapsed-ms(since) >= self.delay else { return }
+    self.waiting = :none
+    s.send(self.packet)
+  }
+}

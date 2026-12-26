@@ -11,11 +11,13 @@ HANDSHAKE = "2a3dceae668b8d6273d1b76b5ac1111f76fb84d7"
 RESTART = "17a2279de034b843f0b2b6d6def80bd02c028945"
 TIMEOUT = "4c391cf558ed862b0ac9ca6bf0ee135ad5e84dc6"
 LIMITS = "8afb7a307b29a633782d17abb68a08834c92ac5b"
+QUESTIONS = "881ac1915ccca24c3d02033f17e9506962513d3b"
+QUESTIONS_TREE = "b225975a174bc5180afd9dba7a392f72f57df3ab"
 CLIENT = "src/lsp/client.rs"
 TREE = "cdd0a717cba5b76c5ed8005227b57a5209af1df3"
 
 
-def prepare(source, target):
+def prepare(source, target, *, retry=False):
     git = pinned_checkout(source, target)
 
     def apply(commit, context=3):
@@ -47,6 +49,20 @@ def prepare(source, target):
     actual = git("write-tree").decode().strip()
     if actual != TREE:
         raise RuntimeError(f"Expected {TREE}, got {actual}")
+    if retry:
+        patch = git("diff", "--no-color", "--no-ext-diff", "-U1", QUESTIONS + "^", QUESTIONS, "--", "src")
+        # This client schedules diagnostics without the later stderr watcher.
+        # Only change the line used to locate the insertion, keeping every edit.
+        anchor = b"+        let changes = &mut self.broken_off.changes;"
+        context = b"         }\n" + anchor
+        if patch.count(context) != 1:
+            raise RuntimeError("Unexpected context for edits during retry")
+        git("apply", "--index", input=patch.replace(context, b"         self.schedule_diagnostics(&uri);\n" + anchor))
+        git("diff", "--exit-code")
+        git("diff", "--check", BASE)
+        actual = git("write-tree").decode().strip()
+        if actual != QUESTIONS_TREE:
+            raise RuntimeError(f"Expected {QUESTIONS_TREE}, got {actual}")
     print(f"Client comparison ready at {target} with tree {actual}")
 
 
@@ -54,5 +70,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="local Rust Red clone containing 8afb7a30")
     parser.add_argument("target", type=Path, help="new directory for this comparison")
+    parser.add_argument("--retry", action="store_true", help="include the read request changes in 881ac191")
     args = parser.parse_args()
-    prepare(args.source, args.target)
+    prepare(args.source, args.target, retry=args.retry)

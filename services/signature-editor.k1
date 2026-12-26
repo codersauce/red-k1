@@ -62,7 +62,10 @@ ns for app {
     let request = value/with-field(params, "context", state.request-context(reason))
     // The server's interactive request slot may already hold a completion.
     // An independent ID allows both responses in either order.
-    state.pending = server.request("textDocument/signatureHelp", std/json/to-string(request))
+    state.request-memory.reset()
+    state.pending = state.question.ask(
+      server, state.request-memory.&, "textDocument/signatureHelp", std/json/to-string(request)
+    )
     state.changed = time/read-cpu-counter()
     state.server = server.started
     state.origin = lsp/anchor/capture(self)
@@ -79,9 +82,9 @@ ns for app {
     if state.scheduled is :some reason {
       let ms = value/number(value/nested(self.config, "signature_help", "debounce_ms"), 120).max(0).min(5000)
       if time/elapsed-ms(state.changed).i() >= ms self.send-signature(server, reason)
-    } else if state.pending != 0 and time/elapsed-ms(state.changed) > 20000 {
-      state.clear()
-      return true
+    } else if state.pending != 0 {
+      if time/elapsed-ms(state.changed) > 20000 { state.clear(); return true }
+      state.question.poll(server)
     }
     false
   }
@@ -93,7 +96,7 @@ ns for app {
       state.clear()
       return true
     }
-    state.show(value/field(message, "result"))
+    if not state.question.interrupted(message) state.show(value/field(message, "result"))
     true
   }
 }

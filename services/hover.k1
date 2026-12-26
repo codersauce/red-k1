@@ -34,6 +34,7 @@ type state = {
   origin: lsp/anchor,
   server: u64,
   request: size,
+  question: lsp/question,
   started: u64,
   focus-next: bool,
   prompt-column: ?size,

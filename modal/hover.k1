@@ -26,7 +26,7 @@ ns for app {
       textDocument = .{ uri = b.language.uri }, position = lsp/locate(self.text(), self.view().cursor)
     })
     self.hover.started = std/time/read-cpu-counter()
-    self.hover.request = server.request(method, params)
+    self.hover.request = self.hover.question.ask(server, self.hover.memory.&, method, params)
   }
 
   fn request-hover(*self) {
@@ -57,18 +57,28 @@ ns for app {
   fn hover-response(*self, server: *lsp/server, id: size, msg: json): bool {
     let h = self.hover.&
     if id == 0 or h.request != id or h.server != server.started return false
-    h.request = 0
     let prompt = self.hover-over-prompt()
     let valid = h.origin.current(self) or prompt
     require valid and self.hover-server() is :some current and current.started == h.server else {
       h.close()
       return true
     }
+    if h.question.interrupted(msg) return true
+    h.question = .0
+    h.request = 0
     let data = value/field(msg, "result")
     if h.phase is :loading {
-      h.types(data)
+      if msg.get("error") is :some error {
+        let cause = value/prop(error, "message")
+        self.routine-warning("Type lookup failed: $cause")
+      } else h.types(data)
       h.phase = :focused
     } else if h.phase is :waiting {
+      if msg.get("error") is :some error {
+        h.close()
+        self.language-error(server, :hover, error)
+        return true
+      }
       if not h.receive(data) { h.close(); return true }
       if prompt {
         h.prompt-column = :some display-cells(hx-query-label(self.hx.&))
@@ -85,7 +95,11 @@ ns for app {
     if (h.details.non-empty() or h.review.is-some()) and h.origin.current(self) return false
     let valid = h.origin.current(self) or self.hover-over-prompt()
     if valid and self.hover-server() is :some s and s.started == h.server {
-      if h.request == 0 or std/time/elapsed-ms(h.started) < 20000 return false
+      if h.request == 0 return false
+      if std/time/elapsed-ms(h.started) < 20000 {
+        h.question.poll(s)
+        return false
+      }
     }
     h.close()
     true

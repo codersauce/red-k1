@@ -9,6 +9,7 @@ type resolution = { memory: lifetime/region, pending: ?*lookup }
 type lookup = {
   menu: state,
   wire: size,
+  question: lsp/question,
   since: u64,
   refreshing: bool,
   retried: bool,
@@ -111,7 +112,7 @@ fn start(a: *app, item: item, commit: string, next-key: string): bool {
     selection = menu.selection, checkpoint = menu.checkpoint, prefix = menu.prefix
   }
   let p = m.new(lookup.{
-    menu = saved, wire = 0, since = time/read-cpu-counter(), refreshing = refresh, retried = false,
+    menu = saved, wire = 0, question = .0, since = time/read-cpu-counter(), refreshing = refresh, retried = false,
     original = value/retained(item.payload, m), commit = commit.copied-in(m),
     next-key = next-key.copied-in(m), multi = a.owns-multi(),
     allow-command = command-allowed(a, commit, next-key)
@@ -130,11 +131,12 @@ ns for lookup {
     })
     let params = value/with-field(request, "context", std/json/to-value(.{ triggerKind = 1 }))
     self.refreshing = true
-    self.wire = s.request("textDocument/completion", std/json/to-string(params))
+    self.wire = self.question.ask(s, a.resolving.memory.&, "textDocument/completion", std/json/to-string(params))
   }
 
   fn resolve(*self, s: *lsp/server) {
     self.refreshing = false
+    self.question = .0
     self.wire = s.request("completionItem/resolve", std/json/to-string(resolve-params(self.original)))
   }
 
@@ -181,6 +183,7 @@ fn finish(a: *app, p: *lookup, result: json) {
 
 fn receive(a: *app, s: *lsp/server, id: size, msg: json): bool {
   require a.resolving.pending is :some p and p.wire == id and p.menu.server == s.started else { return false }
+  if p.question.interrupted(msg) return true
   let result = value/field(msg, "result")
   if msg.get("error").is-some() or not p.current(a) {
     finish(a, p, :null)
@@ -219,11 +222,14 @@ fn before-input(a: *app) {
 
 fn expire(a: *app): bool {
   require a.resolving.pending is :some p else { return false }
-  if a.active().language.source(p.menu.server).is-none() {
+  require a.active().language.source(p.menu.server) is :some doc and doc.server is :some s else {
     a.resolving.clear()
     return true
   }
-  if time/elapsed-ms(p.since) <= 20000 return false
+  if time/elapsed-ms(p.since) <= 20000 {
+    if p.question.waiting.is-none() return false
+    if p.current(a) { p.question.poll(s); return false }
+  }
   finish(a, p, :null)
   true
 }

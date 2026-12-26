@@ -92,6 +92,8 @@ type server = {
   completion: bool,
   triggers: list[string],
   pending: request,
+  question,
+  request-memory: lifetime/region,
   jumps: list[history-step]
 }
 // Keep the exclusive end in bytes. An end row alone loses the column,
@@ -310,9 +312,13 @@ ns for server {
     if self.delivery.stalled { self.failed = true }
   }
 
-  fn request(*self, method: string, params: string): size {
+  fn request-packet(*self, method: string, params: string): string {
     self.serial = self.serial + 1
-    self.send("{\"jsonrpc\":\"2.0\",\"id\":${self.serial},\"method\":${value/quote(method)},\"params\":$params}")
+    "{\"jsonrpc\":\"2.0\",\"id\":${self.serial},\"method\":${value/quote(method)},\"params\":$params}"
+  }
+
+  fn request(*self, method: string, params: string): size {
+    self.send(self.request-packet(method, params))
     self.serial
   }
 
@@ -322,11 +328,19 @@ ns for server {
     self.enqueue("{\"jsonrpc\":\"2.0\",\"method\":${value/quote(method)},\"params\":$params}", document)
   }
 
+  fn clear-request(*self) {
+    self.pending = .0
+    self.question = .0
+    self.request-memory.reset()
+  }
+
   fn cancel(*self) {
     self.jumps.clear()
     if self.pending.id == 0 return
-    self.notify("\$/cancelRequest", std/json/to-string(.{ id = self.pending.id }))
-    self.pending = .0
+    if self.question.waiting.is-none() {
+      self.notify("\$/cancelRequest", std/json/to-string(.{ id = self.pending.id }))
+    }
+    self.clear-request()
   }
 
   fn initialized(*self, msg: json): bool {
@@ -443,6 +457,7 @@ fn shutdown-all(servers: span[*server]) {
   }
   for s in servers {
     s.child.destroy()
+    s.request-memory.release()
     s.memory.release()
     s.owner.release()
   }

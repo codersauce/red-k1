@@ -1,0 +1,151 @@
+#if k1/test ns test-lsp-retry {
+  fn interrupted(id: size): std/json/json {
+    std/json/to-value(.{ id, error = .{ code = -32801, message = "cOntent MODIFIED" } })
+  }
+
+  fn(test-runtime) only-interrupted-document-reads-may-repeat() {
+    for method in ["completion", "declaration", "definition", "documentSymbol", "hover", "implementation",
+                   "references", "signatureHelp", "typeDefinition"]: span[string] {
+      assert(lsp/repeatable("textDocument/$method"))
+    }
+    for method in ["workspace/executeCommand", "workspace/symbol", "completionItem/resolve",
+                   "textDocument/formatting", "textDocument/rangeFormatting", "textDocument/rename",
+                   "textDocument/diagnostic", "textDocument/codeAction", "textDocument/inlayHint",
+                   "textDocument/documentHighlight", "textDocument/hoverMore"]: span[string] {
+      assert(not lsp/repeatable(method))
+    }
+    let q = lsp/question.0
+    assert(not q.interrupted(interrupted(1)))
+    q.packet = "initial"
+    for code in [-32800, -32802, -32001, 32801]: span[size] {
+      assert(not q.interrupted(std/json/to-value(.{ error = .{ code, message = "content modified" } })))
+    }
+    for message in ["content modified ", "dependencies still being resolved", "stale", ""]: span[string] {
+      assert(not q.interrupted(std/json/to-value(.{ error = .{ code = -32801, message } })))
+    }
+    assert(not q.interrupted(std/json/to-value(.{ error = .{ code = "-32801", message = "Content modified" } })))
+    assert(not q.interrupted(std/json/to-value(.{ result = "content modified" })))
+    assert(q.waiting.is-none())
+  }
+
+  fn(test-runtime) interrupted-reads-resend-the-original-packet-after-each-pause() {
+    let before = lifetime/census/live
+    {
+      let server = lsp/spawn("rust", std/json/to-value(.{ command = "cat" }), ".").!
+      defer lsp/shutdown-all([server])
+      let q = lsp/question.0
+      let m = lifetime/region.0
+      defer m.release()
+      let queue = server.child.outgoing.&
+      let offset = queue.view().len()
+      let id = q.ask(server, m.&, "textDocument/signatureHelp", `{"textDocument":{"uri":"file:///src.rs"}}`)
+      let packet = queue.view().drop(offset).copied()
+      let used = m.space().used-bytes()
+      let other = server.request("workspace/symbol", "{}")
+      let error = interrupted(id)
+      for delay in [100, 200, 400, 800, 1000, 1000, 1000]: span[u64] {
+        assert(q.interrupted(error))
+        assert-equals(q.delay, delay)
+        let start = q.waiting.!
+        let end = queue.view().len()
+        // A duplicate error during a pause must not extend it.
+        assert(q.interrupted(error))
+        assert-equals(q.waiting.!, start)
+        assert-equals(q.delay, delay)
+        q.poll(server)
+        assert-equals(queue.view().len(), end)
+        q.waiting = :some 0
+        q.poll(server)
+        q.poll(server)
+        assert-equals(queue.view().drop(end), packet)
+        assert-equals(server.serial, other)
+        assert-equals(m.space().used-bytes(), used)
+      }
+    }
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) interrupted-jumps-expire-with-their-original-owner() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("sample.rs", "ab\ncd\n", :none)
+    let s = lsp/spawn("rust", std/json/to-value(.{ command = "cat" }), a.root).!
+    a.servers.append-in(a.registry.space(), s)
+    s.ready = true
+    s.capabilities = std/json/to-value(.{ definitionProvider = true })
+    b.language.attach(s, "rust")
+    let _ = a.publish-language(b)
+    let peak: size = 0
+    for round in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.issue-language(s, :definition, "", "")
+      let pending = s.pending
+      a.language-message(s, interrupted(pending.id))
+      assert(s.question.waiting.is-some() and a.wants-language-answer(s))
+      assert-equals(s.pending.started, pending.started)
+      a.history-key(false, 1)
+      assert-equals(s.jumps.len, 1)
+      mem/current-arena().pop-to-mark(mark)
+      assert(s.question.packet.contains-string("textDocument/definition"))
+      if round == 0 { peak = s.request-memory.reserved() }
+      assert-equals(s.request-memory.reserved(), peak)
+      a.moved(1)
+      assert(not a.wants-language-answer(s))
+      s.cancel()
+      assert(s.jumps.is-empty() and s.question.packet.is-empty() and s.question.waiting.is-none())
+      a.moved(0)
+      a.issue-language(s, :definition, "", "")
+      let current = s.pending.id
+      assert(current != pending.id)
+      a.language-message(s, interrupted(pending.id))
+      assert-equals(s.pending.id, current)
+      assert(s.question.waiting.is-none())
+      s.cancel()
+    }
+    a.issue-language(s, :definition, "", "")
+    a.language-message(s, interrupted(s.pending.id))
+    s.pending.started = 0
+    s.question.waiting = :some 0
+    assert(a.poll-languages())
+    assert-equals(s.pending.id, 0)
+    assert(s.question.packet.is-empty())
+    assert(a.msg.contains-string("timed out"))
+    assert(b.data.text.matches("ab\ncd\n") and not b.data.dirty)
+    s.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-completion-refresh-can-retry-but-resolving-a-candidate-cannot() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("sample.rs", "Wi", :none)
+    a.start-insert(2)
+    let s = test-completion-resolution/server(a)
+    let original = test-completion-resolution/offer(a, s, "<Tab>")
+    let task = a.resolving.pending.!
+    let since = task.since
+    task.refresh(a, s, b.language.uri)
+    let refresh = task.wire
+    a.language-message(s, interrupted(original))
+    assert(task.question.waiting.is-none())
+    a.language-message(s, interrupted(refresh))
+    assert(task.question.waiting.is-some())
+    let length = s.child.outgoing.view().len()
+    task.question.waiting = :some 0
+    assert(not completion/expire(a))
+    assert-equals(task.since, since)
+    assert-equals(task.wire, refresh)
+    assert-equals(s.child.outgoing.view().drop(length), lsp/frame(task.question.packet))
+    task.resolve(s)
+    let id = task.wire
+    assert(id != refresh and task.question.packet.is-empty())
+    a.language-message(s, interrupted(id))
+    assert(a.resolving.pending.is-none())
+    assert-equals(s.serial, id)
+    assert(b.data.text.matches("Widget"))
+    s.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+}

@@ -11,6 +11,10 @@ type parameter = { label: json, documentation: ?json }
 type cause = either { manual, content, character(u32) }
 type state = {
   memory: lifetime/region,
+  // A retrigger can replace the request while its earlier signature
+  // list is still visible and supplies the next request's context.
+  request-memory: lifetime/region,
+  question: lsp/question,
   data: help,
   origin: lsp/anchor,
   server: u64,
@@ -22,6 +26,7 @@ type state = {
 
 ns for state {
   fn clear(*self) {
+    self.request-memory.release()
     self.memory.release()
     self.* = .0
   }
@@ -33,6 +38,8 @@ ns for state {
   fn visible(*self): bool { self.data.signatures.non-empty() and not self.dismissed }
 
   fn show(*self, reply: json) {
+    self.question = .0
+    self.request-memory.reset()
     self.memory.release()
     self.data = .0
     self.pending = 0
