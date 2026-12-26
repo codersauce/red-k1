@@ -231,6 +231,10 @@ The final Mac development run against `7f2a213e0d81` excluded those six historie
 | Language server ping | 2 | 7 | 52 screens, 14 empty queries and 14 saves, including two differences between eligible recipients |
 | Definition messages | 2 | 8 | 29 screens and 11 requests |
 
+The clean Apple Silicon archive at `7672636e` (terminal SHA-256 prefix `65a3cc1ce52d`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,295 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 355.237 seconds. The desktop passed strict signature verification and hidden AppKit checks including a 1080×680 PNG. The benchmark took 2,051 ms for 100,000 moves with a guest active. Development checks overlapped the suite.
+
+The frozen terminal repeated all 18 histories against the isolated #623 build. The comparison matched 35 styled screens, 37 paired requests and two callbacks per editor. Rust again sent two additional requests after dismissal. Separately, all 57 groups in the same selection against `7f2a213e0d81` passed with the counts above, except that one ping went to a different eligible recipient in this run.
+
 The [port plan](port-plan.md) at `43386f37` separately records the approved Flare permissions and opt-in completion sharing decisions. Implementation and verification of those decisions remain separate work.
 
 ### Checking workspace exclusions in the Debian guest
