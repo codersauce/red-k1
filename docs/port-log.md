@@ -376,6 +376,12 @@ The earlier frozen `60fbc4aa` build (`bd388bc3f8fd`) separately matched all 145 
 
 At [`ece59556`](#opening-an-inline-assist-discussion-as-an-agent-draft), static checks passed for the Windows x64 console (`168a82632663`) and GUI (`be4ccbe4da8b`) and the Intel Mac terminal (`78f790d0a0db`) and desktop (`64bae44e77f0`). These checks did not launch the applications.
 
+### Checking the Windows builds at `ece59556` under Wine
+
+Offline Wine 8 ran the unchanged Windows console (`168a82632663`) and desktop (`be4ccbe4da8b`). Seven input SHA-256 hashes matched before, during and after the run. The checks covered the console, a blocked worker, a Helix pipe, Lua filesystem operations, session ownership and desktop input. The host checked the exported 1072×634 frame (`1525e40bb974`) and the pixels of the 160×168 picture (`97213b834d6c`).
+
+Ten runtime hashes matched. Seven language cases and the TOML and Lua rows passed. Cleanup removed folders 20, 21 and 24 from the 26-folder fixture. Recovery recorded generation triples `1/1/2`, `2/3/4` and `4/4/5`, reused the expected folder, preserved the 1,010-byte draft and kept `trial` and `Trial` separate. Native Windows and the Inline Assist transfer itself remained untested in this run.
+
 ## 25 December 2026
 
 ### Opening an Inline Assist discussion as an Agent draft
