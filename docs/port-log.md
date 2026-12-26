@@ -208,6 +208,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Inspecting glibc requirements in two Linux terminal packages
+
+Host-side inspection verified the packaged x86-64 terminal bytes from the Debian guests at `4f102010` (`6a38c8476e99`) and `eb84d451` (`5d1b951e9a8d`). The ELF version requirements, dynamic symbols and version indexes showed 173 glibc imports and 14 required glibc versions in each executable. Neither had weak version records.
+
+The highest required version was `GLIBC_2.34` for `__libc_start_main`, `dlclose`, `dlopen`, `dlsym` and `posix_spawn_file_actions_addclosefrom_np`. These were static checks on CLI packages. They did not exercise older glibc runtimes or desktop executables.
+
 ### Keeping overlapping Inline Assist requests with their files
 
 At `e7dbf71f` (tree `13c0a84f5f93`), the default inline prompt can keep 16 other requests running or awaiting review alongside the current one. At the limit, use Space then `H` to finish or forget a request. Each result stays with its original target. When the original split still exists, K1 opens the diff there and keeps the other file visible. After a source revision change, the proposal remains available for inspection.
