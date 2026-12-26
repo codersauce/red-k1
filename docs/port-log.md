@@ -236,6 +236,10 @@ The Windows x64 pair at [`bcb9dd0d`](#rechecking-the-approved-directory-during-a
 
 The extra checks covered ten exports, seven filetypes, a callback, a language pack and cleanup across 26 folders. Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. Recovery verified folder reuse, an intact 1,010-byte draft and distinct `trial` and `Trial` names. The run did not cover Agent-specific behavior or native Windows.
 
+The clean Apple Silicon archive at `e7dbf71f` (terminal SHA-256 prefix `6ecfd6af613e`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,291 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 351.344 seconds. Strict signature verification and hidden AppKit checks passed with native input and a 1080×680 PNG. The benchmark took 2,085 ms for 100,000 moves and redraws. A guest ran throughout and Rust builds overlapped validation.
+
+Static checks passed for the Intel Mac terminal (`0f9b5430f570`) and app (`3f63702cb048`) and the Windows x64 console (`f18053d6c7f7`) and GUI (`43dca52cddc5`). These checks did not launch those binaries.
+
 ### Reopening a running or ready Inline Assist request
 
 At `2e49fa69` (tree `4068dd569952`), an activity card shows whether a request is working or ready. Click the card or the file location in its completion notice to reopen it. Other routes include Space then `N`, `:InlineLast` and the history list.
