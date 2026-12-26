@@ -74,7 +74,7 @@
     r.thread = "session".copied-in(r.memory.space())
     r.turn = "provider-turn".copied-in(r.memory.space())
     r.complete(std/json/to-value(.{ message = "Done", replacement = "blue" }))
-    a.inline-history.received(a, false)
+    a.inline-history.received(a, a.assist.&, false)
     a.apply-proposal(false)
     assert(r.stage is :idle)
     mem/current-arena().pop-to-mark(mark)
@@ -99,7 +99,7 @@
     a.prepare-agent(true, "")
     let _ = a.inline-history.begin-turn(a, "rewrite").!
     a.assist.complete(std/json/to-value(.{ message = "Done", replacement = "blue" }))
-    a.inline-history.received(a, false)
+    a.inline-history.received(a, a.assist.&, false)
     a.apply-proposal(false)
     let turn = inline-log/turns(inline-log/groups(a.inline-history.snapshot()).[0]).[0]
     let id = inline-log/request(turn).copied()

@@ -48,7 +48,7 @@ ns for app {
   // A click may move the caret. It never rebases the approved edit.
   fn open-live-inline(*self, id: string): bool {
     let r = self.assist.&
-    if id.is-empty() or r.history-id != id or not r.anchored return false
+    if id.is-empty() or (not self.take-inline(id)) or not r.anchored return false
     if not (r.stage is :proposal or r.stage is :waiting or r.stage is :failed) return false
     require inline-log/turn-in(self.inline-history.current(self), id) is :some turn else { return false }
     self.inline-browser.close()
@@ -56,6 +56,9 @@ ns for app {
       if self.find-window(r.window) is :some pane self.select-window(pane)
       self.switch-to(target.buffer)
       self.moved(target.start)
+      for card in self.inline-history.live-cards {
+        if card.id == id { self.view().annotation = card.owner.serial; break }
+      }
     }
     self.normal()
     self.inline-form = .0 | .{ open = true, identity = r.history-id }
@@ -95,6 +98,12 @@ ns for app {
     if self.inline-history.find-turn(id).is-none() {
       self.notice("inline result is no longer available · Space H opens history")
       return
+    }
+    // A completion link can be clicked while a different prompt owns
+    // the keyboard. Keep its exact draft before changing files.
+    if self.inline-form.open and self.assist.stage is :compose {
+      self.finish-inline-draft(if self.prompt.trim-ascii-space().is-empty() 0 else 2)
+      if self.inline-form.open return
     }
     if self.open-live-inline(id) return
     if self.inline-history.find-turn(id) is :some turn and inline-log/changed(turn) {
@@ -159,7 +168,7 @@ ns for app {
           return
         }
       }
-      if self.assist.discussion == id { self.assist.stop() }
+      self.forget-inline(id)
       if self.inline-history.change-group(self, id, true) is :err why self.warn(why)
       return
     }
@@ -244,7 +253,15 @@ ns for app {
   }
 
   fn continue-turn(*self, item: inline-log/row, recheck: bool) {
-    if self.assist.stage is :waiting or self.assist.stage is :proposal {
+    let group = value/prop(item.group, "id")
+    for job in self.parked {
+      if job.discussion == group {
+        let _ = self.open-live-inline(job.history-id)
+        return
+      }
+    }
+    if (self.assist.stage is :waiting or self.assist.stage is :proposal) and
+       (self.assist.discussion == group or not self.park-inline()) {
       self.inline-browser.close()
       self.mode = :agent
       self.agent-panel()
@@ -257,9 +274,8 @@ ns for app {
     let initial = if recheck {
       "Recheck this earlier request against the current code: ${value/prop(item.turn, "prompt")}"
     } else ""
-    let id = value/prop(item.group, "id")
     self.history-jump(item)
-    self.prepare-agent-at(true, initial, :some between(target.start, target.end), id)
+    self.prepare-agent-at(true, initial, :some between(target.start, target.end), group)
   }
 
   fn history-click(*self, m: terminal/mouse) {

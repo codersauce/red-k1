@@ -8,7 +8,8 @@ use editor/app
 
 // Keep a live result attached to its history anchor through movement and
 // rewrites. Loading a saved turn does not restore an approval dialog.
-type live-card = { index: size, id: string, prompt: string, label: string }
+type card-owner = { window: size, serial: size }
+type live-card = { index: size, owner: card-owner, id: string, prompt: string, label: string }
 
 type anchor = {
   group: size, turn: size, slot: size, buffer: size, start: size, end: size,
@@ -137,17 +138,23 @@ ns for store {
     }
   }
 
-  fn mark-live(*self, id: string) {
+  fn mark-live(*self, a: *app, r: *agent/request) {
+    let id = r.history-id
     if id.is-empty() return
     for card in self.live-cards { if card.id == id return }
-    let held = map/new[string, bool]()
-    held.insert(id, true)
+    let held = map/new[string, card-owner]()
+    a.notes.serial = a.notes.serial + 1
+    let owner: card-owner = .{ window = r.window, serial = a.notes.serial }
+    held.insert(id, owner)
+    if a.find-window(r.window) is :some index and a.panes.[index].view.buffer-id == r.id {
+      a.panes.[index].view.annotation = owner.serial
+    }
     self.attach-cards(held.&)
   }
 
   // Reacquire each live request after a history rewrite. A cancelled
   // retry, a forgotten group or a later turn replaces its prior card.
-  fn attach-cards(*self, held: *map[string, bool]) {
+  fn attach-cards(*self, held: *map[string, card-owner]) {
     let all = groups(self.snapshot())
     for mark in self.anchors {
       if mark.slot >= 0 continue
@@ -156,7 +163,7 @@ ns for store {
       if mark.turn + 1 != records.len() or value/yes(value/field(group, "resolved"), false) continue
       let turn = records.[mark.turn]
       let id = request(turn)
-      if not held.contains(id) continue
+      require held.get(id) is :some owner else { continue }
       let wider = value/field(turn, "expanded_location") is :object _
       let label = if value/prop(turn, "state") is {
         "pending" -> "Working",
@@ -165,7 +172,7 @@ ns for store {
         _ -> { continue }
       }
       if (mark.slot == -1) != wider continue
-      self.live-cards.append-in(self.memory.space(), .{ index = it-index, id, prompt = value/prop(turn, "prompt"), label })
+      self.live-cards.append-in(self.memory.space(), .{ index = it-index, owner, id, prompt = value/prop(turn, "prompt"), label })
     }
   }
 
@@ -187,8 +194,8 @@ ns for store {
         }
       }
     }
-    let held = map/new[string, bool]()
-    for card in self.live-cards { held.insert(card.id.copied(), true) }
+    let held = map/new[string, card-owner]()
+    for card in self.live-cards { held.insert(card.id.copied(), card.owner) }
     let _ = self.replace(data).try
     self.bind(a)
     if held.non-empty() self.attach-cards(held.&)

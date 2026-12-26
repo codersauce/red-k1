@@ -176,7 +176,7 @@ ns for browser {
           require picker/score(editor/transformed(haystack, "gu"), query) is :some value else { continue }
           score = score.max(value)
         }
-        let marker = if (value/prop(turn, "state") == "pending") "${screen/SPINNER.[a.assist.spinner]} "
+        let marker = if (value/prop(turn, "state") == "pending") "${a.inline-spinner(request(turn))} "
           else if offset > 0 "  ↳ " else if entries.len() > 1 "▸ " else ""
         let resolved = if value/yes(value/field(group, "resolved"), false) "[resolved] " else ""
         let name = disk/basename(path)

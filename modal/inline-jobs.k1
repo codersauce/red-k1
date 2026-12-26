@@ -1,0 +1,99 @@
+// A hidden request keeps its provider and original edit checks. Move
+// the owner as a unit, then clear the old slot without releasing it.
+ns editor
+
+let MAX_PARKED: size = 16
+
+ns for app {
+  fn park-inline(*self): bool {
+    let r = self.assist.&
+    if not (r.stage is :waiting or r.stage is :proposal) return true
+    if (not r.anchored) or self.inline-form.open or self.parked.len >= MAX_PARKED return false
+    self.parked.append-in(self.registry.space(), r.*)
+    r.* = .0
+    true
+  }
+
+  fn take-inline(*self, id: string): bool {
+    let current = self.assist.&
+    if current.history-id == id return true
+    if self.inline-form.open return false
+    for i in 0.until(self.parked.len) {
+      if self.parked.[i].history-id != id continue
+      let selected = self.parked.[i]
+      if current.stage is :waiting or current.stage is :proposal {
+        if not current.anchored return false
+        self.parked.[i] = current.*
+      } else {
+        current.destroy()
+        self.parked.remove(i)
+      }
+      current.* = selected
+      return true
+    }
+    false
+  }
+
+  fn forget-inline(*self, group: string) {
+    if self.assist.discussion == group { self.assist.stop() }
+    let i = self.parked.len
+    while i > 0 {
+      i = i - 1
+      if self.parked.[i].discussion != group continue
+      self.parked.[i].&.stop()
+      self.parked.remove(i)
+    }
+  }
+
+  fn inline-waiting(*self): bool {
+    if self.assist.stage is :waiting return true
+    for job in self.parked { if job.stage is :waiting return true }
+    false
+  }
+
+  fn inline-spinner(*self, id: string): string {
+    if self.assist.history-id == id return screen/SPINNER.[self.assist.spinner]
+    for job in self.parked {
+      if job.history-id == id return screen/SPINNER.[job.spinner]
+    }
+    screen/SPINNER.[0]
+  }
+
+  fn poll-agent(*self): bool {
+    let changed = false
+    let i = self.parked.len
+    while i > 0 {
+      i = i - 1
+      let job = self.parked.[i].&
+      if not job.stage is :waiting continue
+      if job.poll() {
+        // A background reply can only update its own history and notice.
+        // Only reviewable edits need to retain their original target.
+        self.record-reply(job, true)
+        if not job.stage is :proposal {
+          job.destroy()
+          self.parked.remove(i)
+        }
+        changed = true
+      } else if advance-spinner(job) { changed = true }
+    }
+    if self.assist.poll() { self.finish-agent-reply(); return true }
+    advance-spinner(self.assist.&) or changed
+  }
+
+  fn record-reply(*self, r: *agent/request, background: bool) {
+    if r.expansion.is-some() and r.stage is :proposal {
+      let valid = if self.lookup(r.id) is :some b r.wider-target(b).is-some() else false
+      if not valid r.fail("Wider edit must contain and extend the current target with matching source")
+    }
+    self.inline-history.received(self, r, background)
+  }
+}
+
+fn advance-spinner(r: *agent/request): bool {
+  if not (r.anchored and r.stage is :waiting) return false
+  let next = std/time/elapsed-ms(r.started).i() / 120 % screen/SPINNER.len()
+  if r.spinner == next return false
+  r.spinner = next
+  true
+}

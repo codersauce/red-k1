@@ -27,9 +27,15 @@ ns for app {
     let recheck = self.inline-form.open and r.stage is :proposal and self.inline-form.identity == r.history-id and
                   discussion.non-empty() and discussion == r.discussion
     if r.stage is :waiting or (r.stage is :proposal and not recheck) {
-      self.mode = :agent
-      self.agent-panel()
-      return
+      if not (anchored and r.anchored and self.park-inline()) {
+        if anchored and r.anchored and self.parked.len >= MAX_PARKED {
+          self.hold-input("Esc to resume · Finish an inline request in Space H first")
+        } else {
+          self.mode = :agent
+          self.agent-panel()
+        }
+        return
+      }
     }
     let b = self.active()
     let t = self.text()
@@ -249,9 +255,9 @@ ns for app {
       r.disabled = true
       r.fail(agent/DISABLED)
     } else r.start(value/field(self.config, "agent"), self.root, prompt)
-    if r.stage is :failed { self.inline-history.received(self, false) }
+    if r.stage is :failed { self.inline-history.received(self, r, false) }
     if r.anchored and (disabled or r.stage is :waiting) {
-      if r.stage is :waiting { self.inline-history.mark-live(r.history-id) }
+      if r.stage is :waiting { self.inline-history.mark-live(self, r) }
       self.inline-form = .0 | .{ open = true, identity = r.history-id }
       // Keep the question's original position until the popup is
       // reopened or resized. The new activity card occupies extra rows.
@@ -294,29 +300,12 @@ ns for app {
     } else if key == "j" or key == "k" or key == "<Up>" or key == "<Down>" self.info-key(key)
   }
 
-  fn poll-agent(*self): bool {
-    let r = self.assist.&
-    if not r.poll() {
-      if r.anchored and r.stage is :waiting {
-        let next = std/time/elapsed-ms(r.started).i() / 120 % screen/SPINNER.len()
-        if r.spinner != next { r.spinner = next; return true }
-      }
-      return false
-    }
-    self.finish-agent-reply()
-    true
-  }
-
   fn finish-agent-reply(*self) {
     let r = self.assist.&
     let shown = r.anchored and self.inline-form.open and self.inline-form.identity == r.history-id
     let foreground = self.mode is :agent or shown
     if shown { self.inline-form = .0 }
-    if r.expansion.is-some() and r.stage is :proposal {
-      let valid = if self.lookup(r.id) is :some b r.wider-target(b).is-some() else false
-      if not valid r.fail("Wider edit must contain and extend the current target with matching source")
-    }
-    self.inline-history.received(self, not foreground)
+    self.record-reply(r, not foreground)
     // Hiding a request leaves its result for review. A new generation,
     // even with identical text after a reload, invalidates the snapshot.
     if foreground and (not r.hidden) and r.stage is :proposal and r.expansion.is-none() and

@@ -105,8 +105,7 @@ ns for store {
     false
   }
 
-  fn received(*self, a: *app, background: bool) {
-    let r = a.assist.&
+  fn received(*self, a: *app, r: *agent/request, background: bool) {
     if r.history-id.is-empty() return
     let result = json:null
     let state = if r.stage is {
@@ -137,7 +136,7 @@ ns for store {
     }
     if not self.patch(a, r.history-id, values) return
     if (failed and r.disabled) or (r.anchored and r.stage is :proposal) {
-      self.mark-live(r.history-id)
+      self.mark-live(a, r)
     }
     if background self.notify(r.history-id)
   }

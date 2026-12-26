@@ -194,6 +194,7 @@ type app = {
   multi,
   hx: helix,
   assist: agent/request,
+  parked: list[agent/request],
   chat: conversation/session,
   previews: history/archive,
   inline-history: inline-log/store,
@@ -373,6 +374,7 @@ fn destroy(a: *app) {
   a.chat.destroy()
   a.reports.destroy()
   a.assist.stop()
+  for i in 0.until(a.parked.len) { a.parked.[i].&.stop() }
   stop-git(a.git-job.&)
   a.git-listings.destroy()
   a.retire-counts(0)

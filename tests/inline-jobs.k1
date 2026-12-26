@@ -9,7 +9,7 @@
     let r = a.assist.&
     r.stage = :waiting
     r.started = std/time/read-cpu-counter()
-    a.inline-history.mark-live(r.history-id)
+    a.inline-history.mark-live(a, r)
     a.inline-form = .0 | .{ open = true, identity = r.history-id }
     a
   }
@@ -77,5 +77,75 @@
     assert(not a.inline-form.open)
     a.key("u")
     assert(a.text().matches("first\nsecond\n"))
+  }
+
+  fn(test-runtime) activating-an-earlier-job-preserves-both-owners-through-a-scratch-rewind() {
+    let initial = lifetime/census/live
+    let a = working()
+    let first = a.assist.history-id.copied()
+    let group = a.assist.discussion.copied()
+    a.assist.child = child/start(["cat"]).!
+    let pid = a.assist.child.pid
+    a.key("<Esc>")
+    a.prepare-agent(true, "second")
+    assert(a.parked.len == 1 and a.assist.stage is :compose)
+    let _ = a.inline-history.begin-turn(a, "second").!
+    let second = a.assist.history-id.copied()
+    a.assist.stage = :waiting
+    a.assist.started = std/time/read-cpu-counter()
+    a.inline-form = .0 | .{ open = true, identity = second }
+    a.inline-history.mark-live(a, a.assist.&)
+    a.key("<Esc>")
+    let stable: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      let id = if (i % 2 == 0) first else second
+      assert(a.open-live-inline(id))
+      assert-equals(a.assist.history-id, id)
+      assert-equals(a.parked.len, 1)
+      assert-equals(a.assist.child.pid == pid, i % 2 == 0)
+      a.key("<Esc>")
+      mem/current-arena().pop-to-mark(mark)
+      assert(disk/os/alive(pid) != 0)
+      if i == 0 { stable = lifetime/census/live }
+      else assert-equals(lifetime/census/live, stable)
+    }
+    a.forget-inline(group)
+    assert-equals(disk/os/alive(pid), 0)
+    assert(a.parked.is-empty())
+    assert-equals(a.assist.history-id, second)
+    answer(a)
+    assert(a.assist.stage is :proposal and a.text().matches("first\nsecond\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, initial)
+  }
+
+  fn(test-runtime) full-job-list-keeps-every-existing-request-and-rejects-typeahead() {
+    let initial = lifetime/census/live
+    let a = working()
+    a.key("<Esc>")
+    for i in 0.until(editor/MAX_PARKED) {
+      let mark = mem/current-arena().mark()
+      a.prepare-agent(true, "")
+      assert(a.assist.stage is :compose)
+      let _ = a.inline-history.begin-turn(a, "entry $i").!
+      a.assist.stage = :waiting
+      a.assist.started = std/time/read-cpu-counter()
+      a.inline-history.mark-live(a, a.assist.&)
+      a.inline-form = .0 | .{ open = true, identity = a.assist.history-id }
+      a.key("<Esc>")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    let last = a.assist.history-id.copied()
+    let first = a.parked.[0].history-id.copied()
+    a.prepare-agent(true, "")
+    test-editor/keys(a, ["i", "x", "<Enter>", "<Esc>"])
+    assert(a.text().matches("first\nsecond\n"))
+    assert-equals(a.parked.len, editor/MAX_PARKED)
+    assert-equals(a.assist.history-id, last)
+    assert(a.open-live-inline(first))
+    assert-equals(a.parked.len, editor/MAX_PARKED)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, initial)
   }
 }

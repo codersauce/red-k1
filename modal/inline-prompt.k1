@@ -52,7 +52,7 @@ ns for app {
         self.warn("The draft target changed. Select the intended source before sending")
         return
       }
-      if self.assist.stage is :waiting or self.assist.stage is :proposal {
+      if not self.park-inline() {
         self.warn("Finish the current inline request first")
         return
       }

@@ -25,6 +25,9 @@ fn inline-activity(a: *app, b: *item, w: *window): span[activity] {
     result.append(.{ id = entry.id, first = entry.first.row, last = entry.last.row, label, current })
   }
   if a.inline-browser.open return result.as-span()
+  // Starting a request in another file or split cannot dim this
+  // window's latest card. Replies may arrive in either order.
+  let selected: size = -1
   for card in history.live-cards {
     let mark = history.anchors.[card.index]
     if mark.buffer != b.data.id or mark.detached or mark.end > t.len() continue
@@ -32,8 +35,12 @@ fn inline-activity(a: *app, b: *item, w: *window): span[activity] {
     let last = t.row((mark.end - 1).max(mark.start))
     let prompt = inline-log/first-line(card.prompt)
     let short = prompt.take(unicode/at-column(prompt, 64, 1))
-    let current = it-index + 1 == history.live-cards.len
-    let label = if (card.label == "Working") "${screen/SPINNER.[a.assist.spinner]} Working" else card.label
+    let current = if w.annotation == 0 card.owner.window == w.identity else card.owner.serial == w.annotation
+    if current {
+      if selected >= 0 { result.[selected].current = false }
+      selected = result.len
+    }
+    let label = if (card.label == "Working") "${a.inline-spinner(card.id)} Working" else card.label
     result.append(.{ id = card.id, first, last, current, label = "$label · $short · Space H" })
   }
   for draft in a.drafts {
