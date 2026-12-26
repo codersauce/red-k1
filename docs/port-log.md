@@ -244,6 +244,19 @@ The extra checks covered ten exports, seven filetypes, a callback, a language pa
 
 The clean Apple Silicon archive at `e7dbf71f` (terminal SHA-256 prefix `6ecfd6af613e`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,291 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 351.344 seconds. Strict signature verification and hidden AppKit checks passed with native input and a 1080×680 PNG. The benchmark took 2,085 ms for 100,000 moves and redraws. A guest ran throughout and Rust builds overlapped validation.
 
+The unchanged `6ecfd6af613e` terminal passed all 33 groups against the original complete Rust terminal (`7f2a213e0d81`). Turn and write counts below are per editor.
+
+| Suite | Groups | Histories | Checks |
+| --- | ---: | ---: | --- |
+| Parallel requests | 2 | 8 | 138 styled screens and 16 turns |
+| Background jobs | 5 | 20 | 130 styled screens and 20 saves |
+| Draft transfer | 6 | 22 | Matching submissions |
+| Pending review | 8 | 32 | 140 styled screens and 32 writes |
+| Disabled | 6 | 24 | 90 styled screens and 48 exact saves |
+| Already applied | 6 | 22 | 54 styled screens and no writes |
+
+Against published Red 0.17.0 the archived terminal separately matched eight parallel histories with 138 styled screens and 16 turns per editor. For each Rust reference, `--draft` matched 16 screens with one requested turn and two unchanged files. The `--windows` check matched 30 frames directly, verified three split views independently and checked three writes per editor.
+
 Static checks passed for the Intel Mac terminal (`0f9b5430f570`) and app (`3f63702cb048`) and the Windows x64 console (`f18053d6c7f7`) and GUI (`43dca52cddc5`). These checks did not launch those binaries.
 
 ### Reopening a running or ready Inline Assist request
