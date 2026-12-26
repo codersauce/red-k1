@@ -208,6 +208,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 26 December 2026
 
+### Checking automatic previews in the Debian guest
+
+The offline Debian 12 QEMU guest at [`eb84d451`](#checking-a-path-before-opening-an-automatic-preview) used four vCPUs and 8 GiB of memory. It verified 1,942 inputs. The normal and 128 MiB self-checks, 22 keyboard protocol checks and 1,282 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 681 with seven skips in 648.951 seconds. The guest and host verified package `fa454d8bfb3b` and the identical built and installed terminals (`5d1b951e9a8d`). Each passed 63 replays.
+
+Against complete Linux Rust `80d78e10` (`3618bfeba7cc`), seven local Git branch and status cases matched, with six separate access checks. The Lua picker cases for file, page, language, empty and wrapped previews matched 24 grids and 12 callbacks. The [Git count checks](../tests/parity/git_counts.py) covered `live`, `nested` and `off`. Against the separate Linux preview terminal (`72ea4cbfef0f`), 11 histories matched 28 styled screens. These trials used local paths only.
+
+### Checking the earlier Agent workspace build under Wine
+
+The Windows x64 pair at [`bcb9dd0d`](#rechecking-the-approved-directory-during-an-agent-session) ran under Wine 8 in an offline QEMU guest. Seven input hashes were verified three times. The smoke test passed console, desktop, Helix, Lua, child deadline, protected save and recovery checks. The host verified the 1072×634 frame (`65ce79caea86`) and 160×168 picture pixels (`dc6537aff797`).
+
+The extra checks covered ten exports, seven filetypes, a callback, a language pack and cleanup across 26 folders. Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. Recovery verified folder reuse, an intact 1,010-byte draft and distinct `trial` and `Trial` names. The run did not cover Agent-specific behavior or native Windows.
+
 ### Reopening a running or ready Inline Assist request
 
 At `2e49fa69` (tree `4068dd569952`), an activity card shows whether a request is working or ready. Click the card or the file location in its completion notice to reopen it. Other routes include Space then `N`, `:InlineLast` and the history list.
